@@ -1,0 +1,1284 @@
+<div class="admin-dashboard">
+  <!-- Header Section -->
+  <div class="dashboard-header">
+    <div class="container-fluid">
+      <div class="header-content">
+        <div class="header-text">
+          <h1 class="page-title">Admin Dashboard</h1>
+          <p class="page-subtitle">
+            System overview and comprehensive management
+          </p>
+        </div>
+        <div class="header-actions">
+          <button class="action-btn secondary" (click)="refreshData()">
+            <i class="bi bi-arrow-clockwise me-2"></i>
+            Refresh
+          </button>
+          <button class="action-btn primary" (click)="exportReport()">
+            <i class="bi bi-download me-2"></i>
+            Export Report
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="stats-section" *ngIf="summary">
+    <div class="container-fluid">
+      <div class="row">
+        <div class="col-6 col-md-2 mb-4">
+          <div class="stat-card users">
+            <div class="stat-icon">
+              <i class="bi bi-people"></i>
+            </div>
+            <div class="stat-content">
+              <div class="stat-value">{{ summary.totalUsers }}</div>
+              <div class="stat-label">Total Users</div>
+              <div class="stat-trend">
+                <i class="bi bi-arrow-up"></i>
+                <span>+12%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-2 mb-4">
+          <div class="stat-card policies">
+            <div class="stat-icon">
+              <i class="bi bi-shield-check"></i>
+            </div>
+            <div class="stat-content">
+              <div class="stat-value">{{ summary.totalPolicies }}</div>
+              <div class="stat-label">Policies Sold</div>
+              <div class="stat-trend">
+                <i class="bi bi-arrow-up"></i>
+                <span>+8%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-2 mb-4">
+          <div class="stat-card claims">
+            <div class="stat-icon">
+              <i class="bi bi-clock-history"></i>
+            </div>
+            <div class="stat-content">
+              <div class="stat-value">{{ summary.pendingClaims }}</div>
+              <div class="stat-label">Pending Claims</div>
+              <div class="stat-trend">
+                <i class="bi bi-arrow-down"></i>
+                <span>-5%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-2 mb-4">
+          <div class="stat-card total-claims">
+            <div class="stat-icon">
+              <i class="bi bi-clipboard-check"></i>
+            </div>
+            <div class="stat-content">
+              <div class="stat-value">{{ summary.totalClaims }}</div>
+              <div class="stat-label">Total Claims</div>
+              <div class="stat-trend">
+                <i class="bi bi-arrow-up"></i>
+                <span>+15%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-2 mb-4">
+          <div class="stat-card payments">
+            <div class="stat-icon">
+              <i class="bi bi-credit-card"></i>
+            </div>
+            <div class="stat-content">
+              <div class="stat-value">{{ summary.totalPayments }}</div>
+              <div class="stat-label">Total Payments</div>
+              <div class="stat-trend">
+                <i class="bi bi-arrow-up"></i>
+                <span>+20%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-2 mb-4">
+          <div class="stat-card revenue">
+            <div class="stat-icon">
+              <i class="bi bi-graph-up"></i>
+            </div>
+            <div class="stat-content">
+              <div class="stat-value">₹{{ summary.totalRevenue | number }}</div>
+              <div class="stat-label">Revenue</div>
+              <div class="stat-trend">
+                <i class="bi bi-arrow-up"></i>
+                <span>+18%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Horizontal Navigation Tabs -->
+  <div class="nav-section">
+    <div class="container-fluid">
+      <div class="horizontal-tabs">
+        <button
+          class="tab-button"
+          [class.active]="isActiveTab('policies')"
+          (click)="setActiveTab('policies')"
+        >
+          <div class="tab-icon">
+            <i class="bi bi-shield-check"></i>
+          </div>
+          <div class="tab-content">
+            <span class="tab-title">Policy Management</span>
+            <span class="tab-subtitle">Manage insurance policies</span>
+          </div>
+        </button>
+
+        <button
+          class="tab-button"
+          [class.active]="isActiveTab('claims')"
+          (click)="setActiveTab('claims')"
+        >
+          <div class="tab-icon">
+            <i class="bi bi-clipboard-check"></i>
+          </div>
+          <div class="tab-content">
+            <span class="tab-title">Claims Management</span>
+            <span class="tab-subtitle">Process insurance claims</span>
+          </div>
+        </button>
+
+        <button
+          class="tab-button"
+          [class.active]="isActiveTab('agents')"
+          (click)="setActiveTab('agents')"
+        >
+          <div class="tab-icon">
+            <i class="bi bi-people"></i>
+          </div>
+          <div class="tab-content">
+            <span class="tab-title">Agent Management</span>
+            <span class="tab-subtitle">Manage insurance agents</span>
+          </div>
+        </button>
+
+        <button
+          class="tab-button"
+          [class.active]="isActiveTab('audit')"
+          (click)="setActiveTab('audit')"
+        >
+          <div class="tab-icon">
+            <i class="bi bi-journal-text"></i>
+          </div>
+          <div class="tab-content">
+            <span class="tab-title">Audit Logs</span>
+            <span class="tab-subtitle">System activity logs</span>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab Content Sections -->
+  <div class="tab-content-container">
+    <!-- Policies Tab -->
+    <div class="tab-content-section" *ngIf="isActiveTab('policies')">
+      <div class="card mb-4">
+        <div
+          class="card-header d-flex justify-content-between align-items-center"
+        >
+          <h5 class="mb-0">Policy Products</h5>
+          <button
+            class="btn btn-primary"
+            (click)="showCreatePolicy = !showCreatePolicy"
+          >
+            <i class="bi bi-plus-circle me-1"></i> Create Policy
+          </button>
+        </div>
+
+        <!-- Create Policy Form - Modern Design -->
+        <div class="creative-form-container" *ngIf="showCreatePolicy">
+          <div class="form-header">
+            <div class="form-icon">
+              <i class="bi bi-shield-plus"></i>
+            </div>
+            <div class="form-title">
+              <h4>Create New Policy</h4>
+              <p>Design a comprehensive insurance policy for your customers</p>
+            </div>
+          </div>
+
+          <form
+            [formGroup]="policyForm"
+            (ngSubmit)="onCreatePolicy()"
+            class="creative-form"
+          >
+            <!-- Basic Information Section -->
+            <div class="form-section">
+              <div class="section-header">
+                <i class="bi bi-info-circle"></i>
+                <span>Basic Information</span>
+              </div>
+
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="modern-label">
+                    <i class="bi bi-code-square"></i>
+                    Policy Code
+                  </label>
+                  <div class="input-wrapper">
+                    <input
+                      type="text"
+                      class="modern-input"
+                      formControlName="code"
+                      placeholder="e.g., LSP001"
+                    />
+                    <div class="input-focus-border"></div>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="modern-label">
+                    <i class="bi bi-card-heading"></i>
+                    Policy Title
+                  </label>
+                  <div class="input-wrapper">
+                    <input
+                      type="text"
+                      class="modern-input"
+                      formControlName="title"
+                      placeholder="e.g., Life Shield Pro"
+                    />
+                    <div class="input-focus-border"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group full-width">
+                <label class="modern-label">
+                  <i class="bi bi-text-paragraph"></i>
+                  Description
+                </label>
+                <div class="input-wrapper">
+                  <textarea
+                    class="modern-textarea"
+                    formControlName="description"
+                    rows="4"
+                    placeholder="Describe the policy coverage, benefits, and key features..."
+                  ></textarea>
+                  <div class="input-focus-border"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Financial Details Section -->
+            <div class="form-section">
+              <div class="section-header">
+                <i class="bi bi-currency-rupee"></i>
+                <span>Financial Details</span>
+              </div>
+
+              <div class="form-grid three-columns">
+                <div class="form-group">
+                  <label class="modern-label">
+                    <i class="bi bi-cash-coin"></i>
+                    Monthly Premium
+                  </label>
+                  <div class="input-wrapper currency">
+                    <span class="currency-symbol">₹</span>
+                    <input
+                      type="number"
+                      class="modern-input with-symbol"
+                      formControlName="premium"
+                      placeholder="2500"
+                    />
+                    <div class="input-focus-border"></div>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="modern-label">
+                    <i class="bi bi-calendar-range"></i>
+                    Term Period
+                  </label>
+                  <div class="input-wrapper">
+                    <input
+                      type="number"
+                      class="modern-input"
+                      formControlName="termMonths"
+                      placeholder="12"
+                    />
+                    <span class="input-suffix">months</span>
+                    <div class="input-focus-border"></div>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="modern-label">
+                    <i class="bi bi-shield-check"></i>
+                    Min Coverage
+                  </label>
+                  <div class="input-wrapper currency">
+                    <span class="currency-symbol">₹</span>
+                    <input
+                      type="number"
+                      class="modern-input with-symbol"
+                      formControlName="minSumInsured"
+                      placeholder="500000"
+                    />
+                    <div class="input-focus-border"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="form-actions">
+              <button
+                type="button"
+                class="btn-modern btn-secondary"
+                (click)="showCreatePolicy = false"
+              >
+                <i class="bi bi-x-circle"></i>
+                <span>Cancel</span>
+              </button>
+              <button
+                type="submit"
+                class="btn-modern btn-primary"
+                [disabled]="policyForm.invalid"
+                [class.loading]="isCreatingPolicy"
+              >
+                <i class="bi bi-check-circle" *ngIf="!isCreatingPolicy"></i>
+                <i class="bi bi-arrow-repeat spin" *ngIf="isCreatingPolicy"></i>
+                <span>{{
+                  isCreatingPolicy ? "Creating..." : "Create Policy"
+                }}</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Policies Grid -->
+        <div class="policies-grid" *ngIf="policies.length > 0; else noPolicies">
+          <div class="policy-card" *ngFor="let policy of policies">
+            <div class="policy-card-header">
+              <div class="policy-badge">
+                <i class="bi bi-shield-check"></i>
+                <span>{{ policy.code }}</span>
+              </div>
+              <div class="policy-actions">
+                <button
+                  class="action-btn edit"
+                  title="Edit Policy"
+                  (click)="editPolicy(policy)"
+                >
+                  <i class="bi bi-pencil-square"></i>
+                </button>
+                <button
+                  class="action-btn delete"
+                  title="Delete Policy"
+                  (click)="deletePolicy(policy._id)"
+                >
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="policy-card-body">
+              <h5 class="policy-title">{{ policy.title }}</h5>
+              <p class="policy-description">
+                {{ policy.description || "No description available" }}
+              </p>
+
+              <div class="policy-stats">
+                <div class="stat-item">
+                  <div class="stat-icon premium">
+                    <i class="bi bi-cash-coin"></i>
+                  </div>
+                  <div class="stat-content">
+                    <span class="stat-label">Monthly Premium</span>
+                    <span class="stat-value"
+                      >₹{{ policy.premium | number }}</span
+                    >
+                  </div>
+                </div>
+
+                <div class="stat-item">
+                  <div class="stat-icon term">
+                    <i class="bi bi-calendar-range"></i>
+                  </div>
+                  <div class="stat-content">
+                    <span class="stat-label">Term Period</span>
+                    <span class="stat-value"
+                      >{{ policy.termMonths }} months</span
+                    >
+                  </div>
+                </div>
+
+                <div class="stat-item">
+                  <div class="stat-icon coverage">
+                    <i class="bi bi-shield-fill-check"></i>
+                  </div>
+                  <div class="stat-content">
+                    <span class="stat-label">Min Coverage</span>
+                    <span class="stat-value"
+                      >₹{{ policy.minSumInsured | number }}</span
+                    >
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="policy-card-footer">
+              <div class="policy-meta">
+                <i class="bi bi-calendar-plus"></i>
+                <span
+                  >Created {{ policy.createdAt | date : "MMM dd, yyyy" }}</span
+                >
+              </div>
+              <div class="policy-status active">
+                <i class="bi bi-check-circle-fill"></i>
+                <span>Active</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- No Policies State -->
+        <ng-template #noPolicies>
+          <div class="empty-state">
+            <div class="empty-icon">
+              <i class="bi bi-shield-x"></i>
+            </div>
+            <h4>No Policies Found</h4>
+            <p>
+              Start by creating your first insurance policy to offer to
+              customers.
+            </p>
+            <button
+              class="btn-modern btn-primary"
+              (click)="showCreatePolicy = true"
+            >
+              <i class="bi bi-plus-circle"></i>
+              <span>Create First Policy</span>
+            </button>
+          </div>
+        </ng-template>
+      </div>
+    </div>
+
+    <!-- Claims Tab -->
+    <div class="tab-content-section" *ngIf="isActiveTab('claims')">
+      <!-- Claims Header -->
+      <div class="section-header-card">
+        <div class="section-header-content">
+          <div class="section-icon claims">
+            <i class="bi bi-clipboard-check"></i>
+          </div>
+          <div class="section-info">
+            <h3>Claims Management</h3>
+            <p>Review and process insurance claims from customers</p>
+          </div>
+        </div>
+        <div class="section-stats">
+          <div class="quick-stat">
+            <span class="stat-number">{{
+              getClaimsByStatus("PENDING").length
+            }}</span>
+            <span class="stat-label">Pending</span>
+          </div>
+          <div class="quick-stat">
+            <span class="stat-number">{{
+              getClaimsByStatus("APPROVED").length
+            }}</span>
+            <span class="stat-label">Approved</span>
+          </div>
+          <div class="quick-stat">
+            <span class="stat-number">{{
+              getClaimsByStatus("REJECTED").length
+            }}</span>
+            <span class="stat-label">Rejected</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Claims Filter -->
+      <div class="filter-section">
+        <div class="filter-buttons">
+          <button
+            class="filter-btn"
+            [class.active]="claimsFilter === 'ALL'"
+            (click)="setClaimsFilter('ALL')"
+          >
+            <i class="bi bi-list-ul"></i>
+            <span>All Claims</span>
+            <span class="count">{{ allClaims.length }}</span>
+          </button>
+          <button
+            class="filter-btn pending"
+            [class.active]="claimsFilter === 'PENDING'"
+            (click)="setClaimsFilter('PENDING')"
+          >
+            <i class="bi bi-clock-history"></i>
+            <span>Pending</span>
+            <span class="count">{{ getClaimsByStatus("PENDING").length }}</span>
+          </button>
+          <button
+            class="filter-btn approved"
+            [class.active]="claimsFilter === 'APPROVED'"
+            (click)="setClaimsFilter('APPROVED')"
+          >
+            <i class="bi bi-check-circle"></i>
+            <span>Approved</span>
+            <span class="count">{{
+              getClaimsByStatus("APPROVED").length
+            }}</span>
+          </button>
+          <button
+            class="filter-btn rejected"
+            [class.active]="claimsFilter === 'REJECTED'"
+            (click)="setClaimsFilter('REJECTED')"
+          >
+            <i class="bi bi-x-circle"></i>
+            <span>Rejected</span>
+            <span class="count">{{
+              getClaimsByStatus("REJECTED").length
+            }}</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Claims Grid -->
+      <div
+        class="claims-grid"
+        *ngIf="getFilteredClaims().length > 0; else noClaims"
+      >
+        <div
+          class="claim-card"
+          *ngFor="let claim of getFilteredClaims()"
+          [ngClass]="'claim-' + claim.status.toLowerCase()"
+        >
+          <div class="claim-card-header">
+            <div class="claim-id">
+              <i class="bi bi-hash"></i>
+              <span>{{ claim._id.slice(-8) }}</span>
+            </div>
+            <div
+              class="claim-status"
+              [ngClass]="'status-' + claim.status.toLowerCase()"
+            >
+              <i class="bi" [ngClass]="getClaimStatusIcon(claim.status)"></i>
+              <span>{{ claim.status }}</span>
+            </div>
+          </div>
+
+          <div class="claim-card-body">
+            <div class="claim-policy">
+              <i class="bi bi-shield-check"></i>
+              <span>{{
+                claim.userPolicy?.policyProductId?.title || "Unknown Policy"
+              }}</span>
+            </div>
+
+            <div class="claim-amount">
+              <div class="amount-label">Claim Amount</div>
+              <div class="amount-value">
+                ₹{{ claim.amountClaimed | number }}
+              </div>
+            </div>
+
+            <div class="claim-details">
+              <div class="detail-item">
+                <i class="bi bi-calendar-event"></i>
+                <span
+                  >Incident:
+                  {{ claim.incidentDate | date : "MMM dd, yyyy" }}</span
+                >
+              </div>
+              <div class="detail-item">
+                <i class="bi bi-clock"></i>
+                <span
+                  >Submitted:
+                  {{ claim.createdAt | date : "MMM dd, yyyy" }}</span
+                >
+              </div>
+            </div>
+
+            <div class="claim-description" *ngIf="claim.description">
+              <p>{{ claim.description }}</p>
+            </div>
+          </div>
+
+          <div class="claim-card-footer">
+            <div class="claim-actions">
+              <button
+                class="action-btn view"
+                (click)="viewClaimDetails(claim)"
+                title="View Details"
+              >
+                <i class="bi bi-eye"></i>
+                <span>View</span>
+              </button>
+              <button
+                class="action-btn approve"
+                (click)="approveClaim(claim)"
+                [disabled]="claim.status !== 'PENDING'"
+                title="Approve Claim"
+              >
+                <i class="bi bi-check-lg"></i>
+                <span>Approve</span>
+              </button>
+              <button
+                class="action-btn reject"
+                (click)="rejectClaim(claim)"
+                [disabled]="claim.status !== 'PENDING'"
+                title="Reject Claim"
+              >
+                <i class="bi bi-x-lg"></i>
+                <span>Reject</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- No Claims State -->
+      <ng-template #noClaims>
+        <div class="empty-state">
+          <div class="empty-icon">
+            <i class="bi bi-clipboard-x"></i>
+          </div>
+          <h4>No Claims Found</h4>
+          <p>No insurance claims match the current filter criteria.</p>
+        </div>
+      </ng-template>
+    </div>
+
+    <!-- Agents Tab -->
+    <div class="tab-content-section" *ngIf="isActiveTab('agents')">
+      <!-- Agents Header -->
+      <div class="section-header-card">
+        <div class="section-header-content">
+          <div class="section-icon agents">
+            <i class="bi bi-people"></i>
+          </div>
+          <div class="section-info">
+            <h3>Agent Management</h3>
+            <p>Manage insurance agents and their assignments</p>
+          </div>
+        </div>
+        <div class="section-stats">
+          <div class="quick-stat">
+            <span class="stat-number">{{ agents.length }}</span>
+            <span class="stat-label">Total Agents</span>
+          </div>
+          <div class="quick-stat">
+            <span class="stat-number">{{ getActiveAgentsCount() }}</span>
+            <span class="stat-label">Active</span>
+          </div>
+          <div class="quick-stat">
+            <span class="stat-number">{{ getInactiveAgentsCount() }}</span>
+            <span class="stat-label">Inactive</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Agent Actions -->
+      <div class="agent-actions-section">
+        <button class="btn-modern btn-primary" (click)="showCreateAgentForm()">
+          <i class="bi bi-person-plus"></i>
+          <span>Add New Agent</span>
+        </button>
+        <div class="search-filter">
+          <div class="search-input-wrapper">
+            <i class="bi bi-search"></i>
+            <input
+              type="text"
+              class="search-input"
+              placeholder="Search agents by name or email..."
+              [(ngModel)]="agentSearchTerm"
+              (input)="filterAgents()"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Create/Update Agent Form -->
+      <div
+        class="creative-form-container"
+        *ngIf="showCreateAgent || showUpdateAgent"
+      >
+        <div class="form-header">
+          <div class="form-icon">
+            <i
+              class="bi"
+              [ngClass]="showCreateAgent ? 'bi-person-plus' : 'bi-person-gear'"
+            ></i>
+          </div>
+          <div class="form-title">
+            <h4>{{ showCreateAgent ? "Create New Agent" : "Update Agent" }}</h4>
+            <p>
+              {{
+                showCreateAgent
+                  ? "Add a new insurance agent to your team"
+                  : "Update agent information and settings"
+              }}
+            </p>
+          </div>
+        </div>
+
+        <form
+          [formGroup]="agentForm"
+          (ngSubmit)="onSubmitAgent()"
+          class="creative-form"
+        >
+          <!-- Basic Information Section -->
+          <div class="form-section">
+            <div class="section-header">
+              <i class="bi bi-person-circle"></i>
+              <span>Agent Information</span>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="modern-label">
+                  <i class="bi bi-person"></i>
+                  Full Name
+                </label>
+                <div class="input-wrapper">
+                  <input
+                    type="text"
+                    class="modern-input"
+                    formControlName="name"
+                    placeholder="e.g., John Doe"
+                  />
+                  <div class="input-focus-border"></div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="modern-label">
+                  <i class="bi bi-envelope"></i>
+                  Email Address
+                </label>
+                <div class="input-wrapper">
+                  <input
+                    type="email"
+                    class="modern-input"
+                    formControlName="email"
+                    placeholder="e.g., john.doe@company.com"
+                  />
+                  <div class="input-focus-border"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group" *ngIf="showCreateAgent">
+              <label class="modern-label">
+                <i class="bi bi-key"></i>
+                Password
+              </label>
+              <div class="input-wrapper">
+                <input
+                  [type]="showPassword ? 'text' : 'password'"
+                  class="modern-input"
+                  formControlName="password"
+                  placeholder="Enter secure password"
+                />
+                <button
+                  type="button"
+                  class="password-toggle"
+                  (click)="togglePassword()"
+                >
+                  <i
+                    class="bi"
+                    [ngClass]="showPassword ? 'bi-eye-slash' : 'bi-eye'"
+                  ></i>
+                </button>
+                <div class="input-focus-border"></div>
+              </div>
+            </div>
+
+            <div class="form-group" *ngIf="showUpdateAgent">
+              <label class="modern-label">
+                <i class="bi bi-toggle-on"></i>
+                Status
+              </label>
+              <div class="status-toggle">
+                <label
+                  class="toggle-option"
+                  [class.active]="agentForm.get('status')?.value === 'ACTIVE'"
+                >
+                  <input type="radio" formControlName="status" value="ACTIVE" />
+                  <span class="toggle-label">
+                    <i class="bi bi-check-circle"></i>
+                    Active
+                  </span>
+                </label>
+                <label
+                  class="toggle-option"
+                  [class.active]="agentForm.get('status')?.value === 'INACTIVE'"
+                >
+                  <input
+                    type="radio"
+                    formControlName="status"
+                    value="INACTIVE"
+                  />
+                  <span class="toggle-label">
+                    <i class="bi bi-x-circle"></i>
+                    Inactive
+                  </span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Form Actions -->
+          <div class="form-actions">
+            <button
+              type="button"
+              class="btn-modern btn-secondary"
+              (click)="cancelAgentForm()"
+            >
+              <i class="bi bi-x-circle"></i>
+              <span>Cancel</span>
+            </button>
+            <button
+              type="submit"
+              class="btn-modern btn-primary"
+              [disabled]="agentForm.invalid"
+              [class.loading]="isCreatingAgent || isUpdatingAgent"
+            >
+              <i
+                class="bi bi-check-circle"
+                *ngIf="!isCreatingAgent && !isUpdatingAgent"
+              ></i>
+              <i
+                class="bi bi-arrow-repeat spin"
+                *ngIf="isCreatingAgent || isUpdatingAgent"
+              ></i>
+              <span>{{
+                showCreateAgent
+                  ? isCreatingAgent
+                    ? "Creating..."
+                    : "Create Agent"
+                  : isUpdatingAgent
+                  ? "Updating..."
+                  : "Update Agent"
+              }}</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Agents Grid -->
+
+      <div
+        class="agents-grid"
+        *ngIf="getFilteredAgents().length > 0; else noAgents"
+      >
+        <div
+          class="agent-card"
+          *ngFor="
+            let agent of getFilteredAgents();
+            let i = index;
+            trackBy: trackByAgentId
+          "
+          [ngClass]="'agent-' + (agent?.status || 'unknown').toLowerCase()"
+        >
+          <div class="agent-card-header">
+            <div class="agent-avatar">
+              <i class="bi bi-person-circle"></i>
+            </div>
+            <div
+              class="agent-status"
+              [ngClass]="'status-' + agent.status.toLowerCase()"
+            >
+              <i
+                class="bi"
+                [ngClass]="
+                  agent.status === 'ACTIVE'
+                    ? 'bi-check-circle-fill'
+                    : 'bi-x-circle-fill'
+                "
+              ></i>
+              <span>{{ agent.status }}</span>
+            </div>
+          </div>
+
+          <div class="agent-card-body">
+            <h5 class="agent-name">{{ agent?.name || "Unknown Agent" }}</h5>
+            <div class="agent-email">
+              <i class="bi bi-envelope"></i>
+              <span>{{ agent?.email || "No email provided" }}</span>
+            </div>
+
+            <div class="agent-details">
+              <div class="detail-item">
+                <i class="bi bi-calendar-plus"></i>
+                <span
+                  >Joined: {{ agent.createdAt | date : "MMM dd, yyyy" }}</span
+                >
+              </div>
+              <div class="detail-item" *ngIf="agent.updatedAt">
+                <i class="bi bi-clock-history"></i>
+                <span
+                  >Updated: {{ agent.updatedAt | date : "MMM dd, yyyy" }}</span
+                >
+              </div>
+            </div>
+          </div>
+
+          <div class="agent-card-footer">
+            <div class="agent-actions">
+              <button
+                class="action-btn assign"
+                (click)="assignAgent(agent)"
+                title="Assign Tasks"
+              >
+                <i class="bi bi-person-badge"></i>
+                <span>Assign</span>
+              </button>
+              <button
+                class="action-btn edit"
+                (click)="editAgent(agent)"
+                title="Edit Agent"
+              >
+                <i class="bi bi-pencil-square"></i>
+                <span>Edit</span>
+              </button>
+              <button
+                class="action-btn delete"
+                (click)="confirmDeleteAgent(agent)"
+                title="Delete Agent"
+              >
+                <i class="bi bi-trash"></i>
+                <span>Delete</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- No Agents State -->
+      <ng-template #noAgents>
+        <div class="empty-state">
+          <div class="empty-icon">
+            <i class="bi bi-people"></i>
+          </div>
+          <h4>No Agents Found</h4>
+          <p>
+            {{
+              agentSearchTerm
+                ? "No agents match your search criteria."
+                : "Start by adding your first insurance agent to the team."
+            }}
+          </p>
+          <button
+            class="btn-modern btn-primary"
+            (click)="showCreateAgentForm()"
+            *ngIf="!agentSearchTerm"
+          >
+            <i class="bi bi-person-plus"></i>
+            <span>Add First Agent</span>
+          </button>
+        </div>
+      </ng-template>
+
+      <!-- Assignment Modal -->
+      <div
+        class="modal-overlay"
+        *ngIf="showAssignAgent"
+        (click)="closeAssignmentModal()"
+      >
+        <div class="assignment-modal" (click)="$event.stopPropagation()">
+          <div class="modal-header">
+            <h4>Assign Agent: {{ selectedAgent?.name }}</h4>
+            <button class="close-btn" (click)="closeAssignmentModal()">
+              <i class="bi bi-x"></i>
+            </button>
+          </div>
+          <form
+            [formGroup]="assignmentForm"
+            (ngSubmit)="onAssignAgent()"
+            class="modal-form"
+          >
+            <div class="form-group">
+              <label class="modern-label">
+                <i class="bi bi-shield-check"></i>
+                Assign to Policy
+              </label>
+              <select class="modern-select" formControlName="policyId">
+                <option value="">Select a policy...</option>
+                <option *ngFor="let policy of policies" [value]="policy._id">
+                  {{ policy.title }} ({{ policy.code }})
+                </option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="modern-label">
+                <i class="bi bi-clipboard-check"></i>
+                Assign to Claim
+              </label>
+              <select class="modern-select" formControlName="claimId">
+                <option value="">Select a claim...</option>
+                <option *ngFor="let claim of allClaims" [value]="claim._id">
+                  Claim #{{ claim._id.slice(-8) }} - ₹{{
+                    claim.amountClaimed | number
+                  }}
+                </option>
+              </select>
+            </div>
+            <div class="modal-actions">
+              <button
+                type="button"
+                class="btn-modern btn-secondary"
+                (click)="closeAssignmentModal()"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                class="btn-modern btn-primary"
+                [disabled]="assignmentForm.invalid"
+                [class.loading]="isAssigningAgent"
+              >
+                <i class="bi bi-check-circle" *ngIf="!isAssigningAgent"></i>
+                <i class="bi bi-arrow-repeat spin" *ngIf="isAssigningAgent"></i>
+                <span>{{
+                  isAssigningAgent ? "Assigning..." : "Assign Agent"
+                }}</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Delete Confirmation Modal -->
+      <div
+        class="modal-overlay"
+        *ngIf="showDeleteConfirmation"
+        (click)="cancelDelete()"
+      >
+        <div class="delete-modal" (click)="$event.stopPropagation()">
+          <div class="delete-icon">
+            <i class="bi bi-exclamation-triangle"></i>
+          </div>
+          <h4>Delete Agent</h4>
+          <p>
+            Are you sure you want to delete
+            <strong>{{ agentToDelete?.name }}</strong
+            >? This action cannot be undone.
+          </p>
+          <div class="modal-actions">
+            <button class="btn-modern btn-secondary" (click)="cancelDelete()">
+              Cancel
+            </button>
+            <button
+              class="btn-modern btn-danger"
+              (click)="confirmDelete()"
+              [class.loading]="isDeletingAgent"
+            >
+              <i class="bi bi-trash" *ngIf="!isDeletingAgent"></i>
+              <i class="bi bi-arrow-repeat spin" *ngIf="isDeletingAgent"></i>
+              <span>{{
+                isDeletingAgent ? "Deleting..." : "Delete Agent"
+              }}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Audit Logs Tab -->
+    <div class="tab-content-section" *ngIf="isActiveTab('audit')">
+      <!-- Audit Header -->
+      <div class="section-header-card">
+        <div class="section-header-content">
+          <div class="section-icon audit">
+            <i class="bi bi-journal-text"></i>
+          </div>
+          <div class="section-info">
+            <h3>Audit Logs</h3>
+            <p>Track all system activities and administrative actions</p>
+          </div>
+        </div>
+        <div class="section-stats">
+          <div class="quick-stat">
+            <span class="stat-number">{{ auditLogs.length }}</span>
+            <span class="stat-label">Total Logs</span>
+          </div>
+          <div class="quick-stat">
+            <span class="stat-number">{{ getTodayLogsCount() }}</span>
+            <span class="stat-label">Today</span>
+          </div>
+          <div class="quick-stat">
+            <span class="stat-number">{{ getUniqueActorsCount() }}</span>
+            <span class="stat-label">Users</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Audit Filter -->
+      <div class="filter-section">
+        <div class="filter-buttons">
+          <button
+            class="filter-btn"
+            [class.active]="auditFilter === 'ALL'"
+            (click)="setAuditFilter('ALL')"
+          >
+            <i class="bi bi-list-ul"></i>
+            <span>All Actions</span>
+            <span class="count">{{ auditLogs.length }}</span>
+          </button>
+          <button
+            class="filter-btn create"
+            [class.active]="auditFilter === 'CREATE'"
+            (click)="setAuditFilter('CREATE')"
+          >
+            <i class="bi bi-plus-circle"></i>
+            <span>Create</span>
+            <span class="count">{{ getLogsByAction("CREATE").length }}</span>
+          </button>
+          <button
+            class="filter-btn update"
+            [class.active]="auditFilter === 'UPDATE'"
+            (click)="setAuditFilter('UPDATE')"
+          >
+            <i class="bi bi-pencil-square"></i>
+            <span>Update</span>
+            <span class="count">{{ getLogsByAction("UPDATE").length }}</span>
+          </button>
+          <button
+            class="filter-btn approve"
+            [class.active]="auditFilter === 'APPROVE'"
+            (click)="setAuditFilter('APPROVE')"
+          >
+            <i class="bi bi-check-circle"></i>
+            <span>Approve</span>
+            <span class="count">{{ getLogsByAction("APPROVE").length }}</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Audit Timeline -->
+      <div
+        class="audit-timeline"
+        *ngIf="getFilteredAuditLogs().length > 0; else noLogs"
+      >
+        <div
+          class="timeline-item"
+          *ngFor="let log of getFilteredAuditLogs(); let i = index"
+        >
+          <div class="timeline-marker" [ngClass]="getActionClass(log.action)">
+            <i class="bi" [ngClass]="getActionIcon(log.action)"></i>
+          </div>
+
+          <div class="timeline-content">
+            <div class="log-card">
+              <div class="log-header">
+                <div class="log-action">
+                  <span
+                    class="action-badge"
+                    [ngClass]="getActionClass(log.action)"
+                  >
+                    {{ log.action }}
+                  </span>
+                  <div class="log-timestamps">
+                    <span class="log-time primary">{{
+                      log.timestamp || log.createdAt
+                        | date : "MMM dd, yyyy HH:mm:ss"
+                    }}</span>
+                    <span
+                      class="log-time secondary"
+                      *ngIf="
+                        log.timestamp &&
+                        log.createdAt &&
+                        log.timestamp !== log.createdAt
+                      "
+                    >
+                      Created:
+                      {{ log.createdAt | date : "MMM dd, yyyy HH:mm:ss" }}
+                    </span>
+                  </div>
+                </div>
+                <div class="log-actor">
+                  <div class="actor-avatar">
+                    <i class="bi bi-person-circle"></i>
+                  </div>
+                  <div class="actor-info">
+                    <span class="actor-name">{{
+                      log.actor?.name || "System"
+                    }}</span>
+                    <span class="actor-role">{{
+                      log.actor?.email || "system@admin.com"
+                    }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="log-body">
+                <div class="log-details">
+                  <p>{{ formatLogDetails(log.details) }}</p>
+                  <div class="details-json" *ngIf="isJsonDetails(log.details)">
+                    <div class="json-header">
+                      <i class="bi bi-code-square"></i>
+                      <span>Raw Data</span>
+                      <button
+                        class="json-toggle"
+                        (click)="toggleJsonView(log._id)"
+                      >
+                        <i
+                          class="bi"
+                          [ngClass]="
+                            isJsonExpanded(log._id)
+                              ? 'bi-chevron-up'
+                              : 'bi-chevron-down'
+                          "
+                        ></i>
+                      </button>
+                    </div>
+                    <pre class="json-content" *ngIf="isJsonExpanded(log._id)">{{
+                      formatJsonDetails(log.details)
+                    }}</pre>
+                  </div>
+                </div>
+
+                <div class="log-metadata">
+                  <div class="metadata-item" *ngIf="log.resourceType">
+                    <i class="bi bi-tag"></i>
+                    <span>{{ log.resourceType }}</span>
+                  </div>
+                  <div class="metadata-item" *ngIf="log.resourceId">
+                    <i class="bi bi-hash"></i>
+                    <span>{{ log.resourceId.slice(-8) }}</span>
+                  </div>
+                  <div class="metadata-item" *ngIf="log.ip">
+                    <i class="bi bi-geo-alt"></i>
+                    <span>{{ log.ip }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- No Logs State -->
+      <ng-template #noLogs>
+        <div class="empty-state">
+          <div class="empty-icon">
+            <i class="bi bi-journal-x"></i>
+          </div>
+          <h4>No Audit Logs Found</h4>
+          <p>No system activities match the current filter criteria.</p>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+</div>

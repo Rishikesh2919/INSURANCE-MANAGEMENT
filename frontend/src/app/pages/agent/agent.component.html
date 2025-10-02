@@ -1,0 +1,395 @@
+<div class="agent-dashboard">
+  <!-- Header Section -->
+  <div class="dashboard-header">
+    <div class="container-fluid">
+      <div class="header-content">
+        <div class="header-text">
+          <h1 class="page-title">Agent Dashboard</h1>
+          <p class="page-subtitle">
+            Manage assigned claims and policies efficiently
+          </p>
+        </div>
+        <div class="header-actions">
+          <button class="action-btn secondary" (click)="refreshData()">
+            <i class="bi bi-arrow-clockwise me-2"></i>
+            Refresh
+          </button>
+          <button class="action-btn primary" (click)="exportData()">
+            <i class="bi bi-download me-2"></i>
+            Export Data
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats Overview -->
+  <div class="stats-section">
+    <div class="container-fluid">
+      <div class="row">
+        <div class="col-6 col-md-3 mb-4">
+          <div class="stat-card pending">
+            <div class="stat-icon">
+              <i class="bi bi-clock-history"></i>
+            </div>
+            <div class="stat-content">
+              <div class="stat-value">{{ stats.pendingClaims }}</div>
+              <div class="stat-label">Pending Claims</div>
+              <div class="stat-trend" *ngIf="getPendingTrend() > 0">
+                <i class="bi bi-arrow-up"></i>
+                <span>+{{ getPendingTrend() }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3 mb-4">
+          <div class="stat-card approved">
+            <div class="stat-icon">
+              <i class="bi bi-check-circle"></i>
+            </div>
+            <div class="stat-content">
+              <div class="stat-value">{{ stats.approvedClaims }}</div>
+              <div class="stat-label">Approved Claims</div>
+              <div class="stat-trend" *ngIf="getApprovedTrend() > 0">
+                <i class="bi bi-arrow-up"></i>
+                <span>+{{ getApprovedTrend() }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3 mb-4">
+          <div class="stat-card rejected">
+            <div class="stat-icon">
+              <i class="bi bi-x-circle"></i>
+            </div>
+            <div class="stat-content">
+              <div class="stat-value">{{ stats.rejectedClaims }}</div>
+              <div class="stat-label">Rejected Claims</div>
+              <div class="stat-trend" *ngIf="getRejectedTrend() > 0">
+                <i class="bi bi-arrow-up"></i>
+                <span>+{{ getRejectedTrend() }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3 mb-4">
+          <div class="stat-card total">
+            <div class="stat-icon">
+              <i class="bi bi-graph-up"></i>
+            </div>
+            <div class="stat-content">
+              <div class="stat-value">{{ stats.totalClaims }}</div>
+              <div class="stat-label">Total Claims</div>
+              <div class="stat-trend">
+                <i class="bi bi-arrow-up"></i>
+                <span>+12%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="quick-actions-section">
+    <div class="container-fluid">
+      <h3 class="section-title">Quick Actions</h3>
+      <div class="quick-actions-grid">
+        <button class="quick-action-card" (click)="filterClaims('PENDING')">
+          <div class="action-icon">
+            <i class="bi bi-clock-history"></i>
+          </div>
+          <div class="action-content">
+            <h4>Review Pending</h4>
+            <p>{{ stats.pendingClaims }} claims need review</p>
+          </div>
+        </button>
+        <button class="quick-action-card" (click)="filterClaims('APPROVED')">
+          <div class="action-icon">
+            <i class="bi bi-check-circle"></i>
+          </div>
+          <div class="action-content">
+            <h4>Approved Claims</h4>
+            <p>{{ stats.approvedClaims }} claims approved</p>
+          </div>
+        </button>
+        <button class="quick-action-card" (click)="filterClaims('REJECTED')">
+          <div class="action-icon">
+            <i class="bi bi-x-circle"></i>
+          </div>
+          <div class="action-content">
+            <h4>Rejected Claims</h4>
+            <p>{{ stats.rejectedClaims }} claims rejected</p>
+          </div>
+        </button>
+        <button class="quick-action-card" (click)="viewAllClaims()">
+          <div class="action-icon">
+            <i class="bi bi-list-ul"></i>
+          </div>
+          <div class="action-content">
+            <h4>View All Claims</h4>
+            <p>See all {{ stats.totalClaims }} claims</p>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Claims Management -->
+  <div class="claims-section">
+    <div class="container-fluid">
+      <div class="claims-header">
+        <div class="claims-title">
+          <h3>Assigned Claims</h3>
+          <p>Manage and process your assigned insurance claims</p>
+        </div>
+        <div class="claims-filters">
+          <select
+            class="filter-select"
+            [(ngModel)]="statusFilter"
+            (change)="filterClaims(statusFilter)"
+          >
+            <option value="">All Status</option>
+            <option value="PENDING">Pending</option>
+            <option value="APPROVED">Approved</option>
+            <option value="REJECTED">Rejected</option>
+          </select>
+          <button class="filter-btn" (click)="toggleSortOrder()">
+            <i
+              class="bi"
+              [ngClass]="sortOrder === 'asc' ? 'bi-sort-down' : 'bi-sort-up'"
+            ></i>
+            Sort by Date
+          </button>
+        </div>
+      </div>
+
+      <!-- Success Message -->
+      <div
+        *ngIf="updateSuccess"
+        class="alert alert-success alert-dismissible fade show"
+        role="alert"
+      >
+        <i class="bi bi-check-circle-fill me-2"></i>
+        <strong>Success!</strong> Claim status has been updated successfully.
+        <button
+          type="button"
+          class="btn-close"
+          (click)="updateSuccess = false"
+        ></button>
+      </div>
+
+      <!-- Error Message -->
+      <div
+        *ngIf="errorMessage"
+        class="alert alert-danger alert-dismissible fade show"
+        role="alert"
+      >
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        <strong>Error!</strong> {{ errorMessage }}
+        <button
+          type="button"
+          class="btn-close"
+          (click)="errorMessage = ''"
+        ></button>
+      </div>
+
+      <div *ngIf="filteredClaims.length > 0; else noClaims" class="claims-grid">
+        <div
+          class="claim-card"
+          *ngFor="let claim of filteredClaims"
+          [ngClass]="'claim-' + claim.status.toLowerCase()"
+        >
+          <div class="claim-card-header">
+            <div class="claim-id">
+              <i class="bi bi-hash"></i>
+              <span>#{{ claim._id.slice(-8) }}</span>
+            </div>
+            <div
+              class="claim-status"
+              [ngClass]="'status-' + claim.status.toLowerCase()"
+            >
+              {{ claim.status }}
+            </div>
+          </div>
+
+          <div class="claim-card-body">
+            <div class="claim-policy">
+              <h4 class="policy-title">
+                {{
+                  claim.userPolicy?.policyProductId?.title || "Unknown Policy"
+                }}
+              </h4>
+              <p class="policy-code">
+                {{ claim.userPolicy?.policyProductId?.code || "N/A" }}
+              </p>
+            </div>
+
+            <div class="claim-details">
+              <div class="detail-item">
+                <div class="detail-label">Claim Amount</div>
+                <div class="detail-value amount">
+                  ₹{{ claim.amountClaimed | number }}
+                </div>
+              </div>
+              <div class="detail-item">
+                <div class="detail-label">Submitted</div>
+                <div class="detail-value">
+                  {{ claim.createdAt | date : "MMM dd, yyyy" }}
+                </div>
+              </div>
+              <div class="detail-item">
+                <div class="detail-label">Incident Date</div>
+                <div class="detail-value">
+                  {{ claim.incidentDate | date : "MMM dd, yyyy" }}
+                </div>
+              </div>
+            </div>
+
+            <div class="claim-description" *ngIf="claim.description">
+              <p>{{ claim.description }}</p>
+            </div>
+          </div>
+
+          <div class="claim-card-footer">
+            <div class="claim-actions">
+              <button class="action-btn view" (click)="viewClaimDetails(claim)">
+                <i class="bi bi-eye"></i>
+                <span>View Details</span>
+              </button>
+              <button
+                class="action-btn approve"
+                (click)="approveClaim(claim)"
+                [disabled]="claim.status !== 'PENDING'"
+                title="Approve this claim"
+              >
+                <i class="bi bi-check-lg"></i>
+                <span>Approve</span>
+              </button>
+              <button
+                class="action-btn reject"
+                (click)="rejectClaim(claim)"
+                [disabled]="claim.status !== 'PENDING'"
+                title="Reject this claim"
+              >
+                <i class="bi bi-x-lg"></i>
+                <span>Reject</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <ng-template #noClaims>
+        <div class="empty-state">
+          <div class="empty-icon">
+            <i class="bi bi-clipboard-check"></i>
+          </div>
+          <h3 class="empty-title">No Claims Found</h3>
+          <p class="empty-description">
+            You don't have any claims assigned to you yet, or no claims match
+            your current filter.
+          </p>
+          <button class="btn btn-primary btn-lg" (click)="clearFilters()">
+            <i class="bi bi-arrow-clockwise me-2"></i>
+            Clear Filters
+          </button>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+
+  <!-- Claim Status Update Modal -->
+  <div
+    class="modal fade"
+    id="claimStatusModal"
+    tabindex="-1"
+    *ngIf="selectedClaim"
+  >
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <form [formGroup]="statusUpdateForm" (ngSubmit)="onStatusUpdate()">
+          <div class="modal-header">
+            <h5 class="modal-title">Update Claim Status</h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <div class="claim-info">
+              <div class="info-item">
+                <label>Claim ID</label>
+                <span>#{{ selectedClaim!._id.slice(-8) }}</span>
+              </div>
+              <div class="info-item">
+                <label>Current Status</label>
+                <span
+                  class="status-badge"
+                  [ngClass]="'status-' + selectedClaim!.status.toLowerCase()"
+                >
+                  {{ selectedClaim!.status }}
+                </span>
+              </div>
+              <div class="info-item">
+                <label>Claim Amount</label>
+                <span class="amount"
+                  >₹{{ selectedClaim!.amountClaimed | number }}</span
+                >
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">New Status</label>
+              <select class="form-select" formControlName="status">
+                <option value="PENDING">Pending</option>
+                <option value="APPROVED">Approved</option>
+                <option value="REJECTED">Rejected</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Notes</label>
+              <textarea
+                class="form-control"
+                formControlName="notes"
+                rows="4"
+                placeholder="Add any notes about your decision..."
+              ></textarea>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              data-bs-dismiss="modal"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              class="btn btn-primary"
+              [disabled]="statusUpdateForm.invalid"
+            >
+              <i class="bi bi-check-lg me-2"></i>
+              Update Status
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Success/Error Messages -->
+  <div class="alert alert-success" *ngIf="updateSuccess">
+    <i class="bi bi-check-circle me-2"></i>
+    Claim status updated successfully!
+  </div>
+
+  <div class="alert alert-danger" *ngIf="errorMessage">
+    <i class="bi bi-exclamation-triangle me-2"></i>
+    {{ errorMessage }}
+  </div>
+</div>

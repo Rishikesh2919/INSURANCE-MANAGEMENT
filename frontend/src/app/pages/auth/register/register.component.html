@@ -1,0 +1,258 @@
+<div class="auth-container">
+  <div class="auth-background">
+    <div class="auth-pattern"></div>
+  </div>
+
+  <div class="auth-content">
+    <div class="auth-card">
+      <!-- Header -->
+      <div class="auth-header">
+        <div class="auth-logo">
+          <div class="logo-icon">
+            <i class="bi bi-shield-check"></i>
+          </div>
+          <div class="logo-text">
+            <h1>InsureGuard</h1>
+            <p>Secure Your Future</p>
+          </div>
+        </div>
+        <h2 class="auth-title">Create Account</h2>
+        <p class="auth-subtitle">Join thousands of satisfied customers</p>
+      </div>
+
+      <!-- Form -->
+      <form
+        [formGroup]="registerForm"
+        (ngSubmit)="onSubmit()"
+        class="auth-form"
+      >
+        <!-- Name Field -->
+        <div class="form-group">
+          <label for="name" class="form-label">
+            <i class="bi bi-person me-2"></i>
+            Full Name
+          </label>
+          <input
+            type="text"
+            id="name"
+            class="form-input"
+            [class.error]="
+              registerForm.get('name')?.invalid &&
+              registerForm.get('name')?.touched
+            "
+            formControlName="name"
+            (input)="clearError()"
+            placeholder="Enter your full name"
+          />
+          <div
+            class="form-error"
+            *ngIf="
+              registerForm.get('name')?.invalid &&
+              registerForm.get('name')?.touched
+            "
+          >
+            <i class="bi bi-exclamation-circle me-1"></i>
+            Name is required
+          </div>
+        </div>
+
+        <!-- Email Field -->
+        <div class="form-group">
+          <label for="email" class="form-label">
+            <i class="bi bi-envelope me-2"></i>
+            Email Address
+          </label>
+          <input
+            type="email"
+            id="email"
+            class="form-input"
+            [class.error]="
+              registerForm.get('email')?.invalid &&
+              registerForm.get('email')?.touched
+            "
+            formControlName="email"
+            (input)="clearError()"
+            placeholder="Enter your email address"
+          />
+          <div
+            class="form-error"
+            *ngIf="
+              registerForm.get('email')?.invalid &&
+              registerForm.get('email')?.touched
+            "
+          >
+            <i class="bi bi-exclamation-circle me-1"></i>
+            Please enter a valid email address
+          </div>
+        </div>
+
+        <!-- Password Field -->
+        <div class="form-group">
+          <label for="password" class="form-label">
+            <i class="bi bi-lock me-2"></i>
+            Password
+          </label>
+          <div class="password-input">
+            <input
+              type="password"
+              id="password"
+              class="form-input"
+              [class.error]="
+                registerForm.get('password')?.invalid &&
+                registerForm.get('password')?.touched
+              "
+              formControlName="password"
+              (input)="clearError()"
+              placeholder="Create a strong password"
+            />
+            <button
+              type="button"
+              class="password-toggle"
+              (click)="togglePassword()"
+            >
+              <i
+                class="bi"
+                [class.bi-eye]="!showPassword"
+                [class.bi-eye-slash]="showPassword"
+              ></i>
+            </button>
+          </div>
+          <div
+            class="password-strength"
+            *ngIf="registerForm.get('password')?.value"
+          >
+            <div class="strength-bar">
+              <div class="strength-fill" [class]="getPasswordStrength()"></div>
+            </div>
+            <span class="strength-text">{{ getPasswordStrengthText() }}</span>
+          </div>
+          <div
+            class="form-error"
+            *ngIf="
+              registerForm.get('password')?.invalid &&
+              registerForm.get('password')?.touched
+            "
+          >
+            <i class="bi bi-exclamation-circle me-1"></i>
+            Password must be at least 6 characters long
+          </div>
+        </div>
+
+        <!-- Role Field -->
+        <div class="form-group">
+          <label for="role" class="form-label">
+            <i class="bi bi-person-badge me-2"></i>
+            Account Type
+          </label>
+          <div class="role-selector">
+            <label
+              class="role-option"
+              [class.selected]="registerForm.get('role')?.value === 'customer'"
+            >
+              <input
+                type="radio"
+                name="role"
+                value="customer"
+                formControlName="role"
+                (change)="clearError()"
+                class="role-input"
+              />
+              <div class="role-card">
+                <i class="bi bi-person-check"></i>
+                <h4>Customer</h4>
+                <p>Get insurance quotes and manage policies</p>
+              </div>
+            </label>
+            <label
+              class="role-option"
+              [class.selected]="registerForm.get('role')?.value === 'agent'"
+            >
+              <input
+                type="radio"
+                name="role"
+                value="agent"
+                formControlName="role"
+                (change)="clearError()"
+                class="role-input"
+              />
+              <div class="role-card">
+                <i class="bi bi-briefcase"></i>
+                <h4>Insurance Agent</h4>
+                <p>Help customers find the right policies</p>
+              </div>
+            </label>
+          </div>
+          <div
+            class="form-error"
+            *ngIf="
+              registerForm.get('role')?.invalid &&
+              registerForm.get('role')?.touched
+            "
+          >
+            <i class="bi bi-exclamation-circle me-1"></i>
+            Please select an account type
+          </div>
+        </div>
+
+        <!-- Terms and Conditions -->
+        <div class="form-group">
+          <label class="checkbox-label">
+            <input
+              type="checkbox"
+              class="checkbox-input"
+              [(ngModel)]="acceptTerms"
+              name="terms"
+            />
+            <span class="checkbox-text">
+              I agree to the
+              <a href="#" class="terms-link">Terms of Service</a> and
+              <a href="#" class="terms-link">Privacy Policy</a>
+            </span>
+          </label>
+        </div>
+
+        <!-- Submit Button -->
+        <button
+          type="submit"
+          class="auth-button"
+          [disabled]="registerForm.invalid || isLoading || !acceptTerms"
+        >
+          <span *ngIf="isLoading" class="spinner"></span>
+          <i *ngIf="!isLoading" class="bi bi-person-plus me-2"></i>
+          {{ isLoading ? "Creating Account..." : "Create Account" }}
+        </button>
+      </form>
+
+      <!-- Divider -->
+      <div class="auth-divider">
+        <span>or</span>
+      </div>
+
+      <!-- Social Login -->
+      <div class="social-login">
+        <button class="social-button google">
+          <i class="bi bi-google"></i>
+          <span>Continue with Google</span>
+        </button>
+        <button class="social-button facebook">
+          <i class="bi bi-facebook"></i>
+          <span>Continue with Facebook</span>
+        </button>
+      </div>
+
+      <!-- Login Link -->
+      <div class="auth-footer">
+        <p class="auth-text">
+          Already have an account?
+          <a routerLink="/login" class="auth-link">Sign in here</a>
+        </p>
+      </div>
+
+      <!-- Error Alert -->
+      <div class="error-alert" *ngIf="errorMessage">
+        <i class="bi bi-exclamation-triangle me-2"></i>
+        {{ errorMessage }}
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,232 @@
+<!-- Loading State -->
+@if (isLoading) {
+<div class="loading-container">
+  <div class="loading-content">
+    <div class="loading-spinner"></div>
+    <p class="loading-text">Loading policy details...</p>
+  </div>
+</div>
+}
+
+<!-- Error State -->
+@else if (error) {
+<div class="error-container">
+  <div class="error-content">
+    <div class="error-icon">
+      <i class="bi bi-exclamation-triangle"></i>
+    </div>
+    <h2 class="error-title">Policy Not Found</h2>
+    <p class="error-description">{{ error }}</p>
+    <button class="btn btn-primary" (click)="goBack()">
+      <i class="bi bi-arrow-left me-2"></i>
+      Back to Policies
+    </button>
+  </div>
+</div>
+}
+
+<!-- Policy Detail Content -->
+@else if (policy) {
+<div class="policy-detail-container">
+  <!-- Header Section -->
+  <div class="policy-header">
+    <div class="container">
+      <div class="header-content">
+        <button class="back-btn" (click)="goBack()">
+          <i class="bi bi-arrow-left"></i>
+          Back to Policies
+        </button>
+
+        <div class="policy-badge">
+          <span class="badge-text">{{ getCategoryName(policy.category) }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="policy-main">
+    <div class="container">
+      <div class="policy-grid">
+        <!-- Left Column - Policy Info -->
+        <div class="policy-info">
+          <!-- Policy Header Card -->
+          <div class="policy-card policy-header-card">
+            <div class="policy-icon">
+              <i class="bi bi-shield-check"></i>
+            </div>
+            <div class="policy-header-content">
+              <div class="policy-code">{{ policy.code }}</div>
+              <h1 class="policy-title">{{ policy.title }}</h1>
+              <p class="policy-description">{{ policy.description }}</p>
+            </div>
+          </div>
+
+          <!-- Features Card -->
+          <div class="policy-card">
+            <h3 class="card-title">
+              <i class="bi bi-check-circle me-2"></i>
+              Key Features
+            </h3>
+            <div class="features-list">
+              @for (feature of getPolicyFeatures(); track feature) {
+              <div class="feature-item">
+                <i class="bi bi-check-circle-fill"></i>
+                <span>{{ feature }}</span>
+              </div>
+              }
+            </div>
+          </div>
+
+          <!-- Benefits Card -->
+          <div class="policy-card">
+            <h3 class="card-title">
+              <i class="bi bi-star me-2"></i>
+              Policy Benefits
+            </h3>
+            <div class="benefits-list">
+              @for (benefit of getPolicyBenefits(); track benefit.title) {
+              <div class="benefit-item">
+                <h4 class="benefit-title">{{ benefit.title }}</h4>
+                <p class="benefit-description">{{ benefit.description }}</p>
+              </div>
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column - Pricing & Actions -->
+        <div class="policy-pricing">
+          <!-- Pricing Card -->
+          <div class="pricing-card">
+            <div class="pricing-header">
+              <h3 class="pricing-title">Premium Details</h3>
+              <div class="pricing-badge">Best Value</div>
+            </div>
+
+            <div class="pricing-content">
+              <div class="price-display">
+                <span class="currency">₹</span>
+                <span class="amount">{{ policy.premium | number }}</span>
+                <span class="period">per month</span>
+              </div>
+
+              <div class="coverage-info">
+                <div class="coverage-item">
+                  <span class="coverage-label">Coverage Amount</span>
+                  <span class="coverage-value"
+                    >₹{{ policy.minSumInsured | number }}</span
+                  >
+                </div>
+                <div class="coverage-item">
+                  <span class="coverage-label">Policy Term</span>
+                  <span class="coverage-value"
+                    >{{ policy.termMonths }} months</span
+                  >
+                </div>
+                <div class="coverage-item">
+                  <span class="coverage-label">Policy Code</span>
+                  <span class="coverage-value">{{ policy.code }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="pricing-actions">
+              <!-- Purchase Button -->
+              <button
+                class="btn btn-primary btn-large"
+                (click)="purchasePolicy()"
+                [disabled]="isPurchasing || purchaseSuccess"
+              >
+                <span
+                  *ngIf="isPurchasing"
+                  class="spinner-border spinner-border-sm me-2"
+                  role="status"
+                ></span>
+                <i
+                  *ngIf="!isPurchasing && !purchaseSuccess"
+                  class="bi bi-credit-card me-2"
+                ></i>
+                <i *ngIf="purchaseSuccess" class="bi bi-check-circle me-2"></i>
+                {{
+                  isPurchasing
+                    ? "Processing..."
+                    : purchaseSuccess
+                    ? "Purchase Successful!"
+                    : "Purchase Now"
+                }}
+              </button>
+
+              <!-- Success Message -->
+              <div *ngIf="purchaseSuccess" class="purchase-success">
+                <div class="success-content">
+                  <i class="bi bi-check-circle-fill"></i>
+                  <div class="success-text">
+                    <h4>Policy Purchased Successfully!</h4>
+                    <p>
+                      Your policy will be activated within 24 hours. Redirecting
+                      to dashboard...
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <button
+                class="btn btn-outline-primary"
+                [disabled]="isPurchasing || purchaseSuccess"
+              >
+                <i class="bi bi-download me-2"></i>
+                Download Brochure
+              </button>
+            </div>
+          </div>
+
+          <!-- Contact Card -->
+          <div class="contact-card">
+            <h3 class="card-title">
+              <i class="bi bi-headset me-2"></i>
+              Need Help?
+            </h3>
+            <p class="contact-description">
+              Our insurance experts are here to help you choose the right
+              policy.
+            </p>
+            <div class="contact-actions">
+              <button class="btn btn-outline-primary">
+                <i class="bi bi-telephone me-2"></i>
+                Call Now
+              </button>
+              <button class="btn btn-outline-primary">
+                <i class="bi bi-chat-dots me-2"></i>
+                Live Chat
+              </button>
+            </div>
+          </div>
+
+          <!-- Trust Indicators -->
+          <div class="trust-card">
+            <h3 class="card-title">
+              <i class="bi bi-shield-check me-2"></i>
+              Why Choose Us?
+            </h3>
+            <div class="trust-items">
+              <div class="trust-item">
+                <i class="bi bi-award"></i>
+                <span>Trusted by 1M+ customers</span>
+              </div>
+              <div class="trust-item">
+                <i class="bi bi-clock"></i>
+                <span>Quick claim settlement</span>
+              </div>
+              <div class="trust-item">
+                <i class="bi bi-star"></i>
+                <span>4.8/5 customer rating</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+}

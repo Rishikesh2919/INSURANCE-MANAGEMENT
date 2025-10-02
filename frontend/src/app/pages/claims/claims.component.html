@@ -1,0 +1,279 @@
+<div class="claims-container">
+  <!-- Header Section -->
+  <div class="claims-header">
+    <div class="container-fluid">
+      <div class="header-content">
+        <div class="header-text">
+          <h1 class="page-title">Claims Management</h1>
+          <p class="page-subtitle">Submit and track your insurance claims</p>
+        </div>
+        <div class="header-actions">
+          <button class="action-btn secondary" (click)="refreshClaims()">
+            <i class="bi bi-arrow-clockwise me-2"></i>
+            Refresh
+          </button>
+          <button class="action-btn primary" (click)="toggleClaimForm()">
+            <i class="bi bi-plus me-2"></i>
+            New Claim
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats Overview -->
+  <div class="stats-overview" *ngIf="claims.length > 0">
+    <div class="container-fluid">
+      <div class="row">
+        <div class="col-6 col-md-3 mb-3">
+          <div class="stat-card">
+            <div class="stat-icon">
+              <i class="bi bi-clipboard-check"></i>
+            </div>
+            <div class="stat-content">
+              <div class="stat-value">{{ claims.length }}</div>
+              <div class="stat-label">Total Claims</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3 mb-3">
+          <div class="stat-card">
+            <div class="stat-icon">
+              <i class="bi bi-clock-history"></i>
+            </div>
+            <div class="stat-content">
+              <div class="stat-value">{{ getPendingClaimsCount() }}</div>
+              <div class="stat-label">Pending</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3 mb-3">
+          <div class="stat-card">
+            <div class="stat-icon">
+              <i class="bi bi-check-circle"></i>
+            </div>
+            <div class="stat-content">
+              <div class="stat-value">{{ getApprovedClaimsCount() }}</div>
+              <div class="stat-label">Approved</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3 mb-3">
+          <div class="stat-card">
+            <div class="stat-icon">
+              <i class="bi bi-currency-rupee"></i>
+            </div>
+            <div class="stat-content">
+              <div class="stat-value">₹{{ getTotalClaimAmount() | number }}</div>
+              <div class="stat-label">Total Amount</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Submit New Claim Form -->
+  <div class="claim-form-section" *ngIf="showClaimForm && authService.isAuthenticated()">
+    <div class="container-fluid">
+      <div class="claim-form-card">
+        <div class="form-header">
+          <div class="form-title">
+            <h3>Submit New Claim</h3>
+            <p>Fill out the form below to submit your insurance claim</p>
+          </div>
+          <button class="close-btn" (click)="toggleClaimForm()">
+            <i class="bi bi-x"></i>
+          </button>
+        </div>
+
+        <div class="form-status" *ngIf="!isSubmitting">
+          <div class="status-indicator" [ngClass]="isFormReady() ? 'ready' : 'incomplete'">
+            <i class="bi" [ngClass]="isFormReady() ? 'bi-check-circle' : 'bi-exclamation-circle'"></i>
+            <span>{{ isFormReady() ? 'Form is ready for submission' : 'Please fill all required fields' }}</span>
+          </div>
+        </div>
+
+        <form [formGroup]="claimForm" (ngSubmit)="onSubmitClaim()" class="claim-form">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="policyId" class="form-label">
+                <i class="bi bi-shield-check me-2"></i>
+                Select Policy
+              </label>
+              <select
+                class="form-select"
+                id="policyId"
+                formControlName="policyId"
+                [class.error]="claimForm.get('policyId')?.invalid && claimForm.get('policyId')?.touched"
+              >
+                <option value="">Choose a policy...</option>
+                <option *ngFor="let policy of userPolicies" [value]="policy._id" [disabled]="policy.status !== 'ACTIVE'">
+                  {{ getPolicyProductInfo(policy).title }} - {{ getPolicyProductInfo(policy).code }}
+                </option>
+              </select>
+              <div class="form-error" *ngIf="claimForm.get('policyId')?.invalid && claimForm.get('policyId')?.touched">
+                <i class="bi bi-exclamation-circle me-1"></i>
+                Please select a policy
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="incidentDate" class="form-label">
+                <i class="bi bi-calendar-event me-2"></i>
+                Incident Date
+              </label>
+              <input
+                type="date"
+                class="form-control"
+                id="incidentDate"
+                formControlName="incidentDate"
+                [class.error]="claimForm.get('incidentDate')?.invalid && claimForm.get('incidentDate')?.touched"
+              />
+              <div class="form-error" *ngIf="claimForm.get('incidentDate')?.invalid && claimForm.get('incidentDate')?.touched">
+                <i class="bi bi-exclamation-circle me-1"></i>
+                Please select an incident date
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="amount" class="form-label">
+                <i class="bi bi-currency-rupee me-2"></i>
+                Claim Amount
+              </label>
+              <input
+                type="number"
+                class="form-control"
+                id="amount"
+                formControlName="amount"
+                min="0"
+                step="0.01"
+                placeholder="Enter claim amount"
+                [class.error]="claimForm.get('amount')?.invalid && claimForm.get('amount')?.touched"
+              />
+              <div class="form-error" *ngIf="claimForm.get('amount')?.invalid && claimForm.get('amount')?.touched">
+                <i class="bi bi-exclamation-circle me-1"></i>
+                Please enter a valid amount
+              </div>
+            </div>
+
+            <div class="form-group full-width">
+              <label for="description" class="form-label">
+                <i class="bi bi-file-text me-2"></i>
+                Description
+              </label>
+              <textarea
+                class="form-control"
+                id="description"
+                formControlName="description"
+                rows="4"
+                placeholder="Describe the incident in detail..."
+                [class.error]="claimForm.get('description')?.invalid && claimForm.get('description')?.touched"
+              ></textarea>
+              <div class="form-error" *ngIf="claimForm.get('description')?.invalid && claimForm.get('description')?.touched">
+                <i class="bi bi-exclamation-circle me-1"></i>
+                Description is required
+              </div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn-outline-secondary" (click)="clearForm()" [disabled]="isSubmitting">
+              <i class="bi bi-arrow-clockwise me-2"></i>
+              Clear Form
+            </button>
+            <button type="submit" class="btn btn-primary" [disabled]="claimForm.invalid || isSubmitting">
+              <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-2"></span>
+              <i *ngIf="isFormReady() && !isSubmitting" class="bi bi-check-circle me-2"></i>
+              {{ isSubmitting ? 'Submitting...' : 'Submit Claim' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Claims List -->
+  <div class="claims-content">
+    <div class="container-fluid">
+      <div class="claims-header-section">
+        <h3 class="section-title">Your Claims</h3>
+        <div class="claims-count">
+          <span class="count-badge">{{ claims.length }} Total</span>
+        </div>
+      </div>
+
+      <div *ngIf="claims.length > 0; else noClaims" class="claims-grid">
+        <div class="claim-card" *ngFor="let claim of claims" [ngClass]="'claim-' + claim.status.toLowerCase()">
+          <div class="claim-card-header">
+            <div class="claim-id">
+              <i class="bi bi-hash"></i>
+              <span>#{{ claim._id.slice(-8) }}</span>
+            </div>
+            <div class="claim-status" [ngClass]="'status-' + claim.status.toLowerCase()">
+              {{ claim.status }}
+            </div>
+          </div>
+
+          <div class="claim-card-body">
+            <div class="claim-policy">
+              <h4 class="policy-title">{{ getClaimPolicyInfo(claim).title }}</h4>
+              <p class="policy-code">{{ getClaimPolicyInfo(claim).code }}</p>
+            </div>
+
+            <div class="claim-details">
+              <div class="detail-item">
+                <div class="detail-label">Incident Date</div>
+                <div class="detail-value">{{ claim.incidentDate | date:'MMM dd, yyyy' }}</div>
+              </div>
+              <div class="detail-item">
+                <div class="detail-label">Claim Amount</div>
+                <div class="detail-value amount">₹{{ claim.amountClaimed | number }}</div>
+              </div>
+              <div class="detail-item">
+                <div class="detail-label">Submitted</div>
+                <div class="detail-value">{{ claim.createdAt | date:'MMM dd, yyyy' }}</div>
+              </div>
+            </div>
+
+            <div class="claim-description" *ngIf="claim.description">
+              <p>{{ claim.description }}</p>
+            </div>
+          </div>
+
+          <div class="claim-card-footer">
+            <button class="btn btn-outline-primary" (click)="viewClaimDetails(claim)">
+              <i class="bi bi-eye me-2"></i>
+              View Details
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <ng-template #noClaims>
+        <div class="empty-state">
+          <div class="empty-icon">
+            <i class="bi bi-clipboard-check"></i>
+          </div>
+          <h3 class="empty-title">No Claims Found</h3>
+          <p class="empty-description">You haven't submitted any claims yet. Submit your first claim to get started.</p>
+          <button class="btn btn-primary btn-lg" (click)="toggleClaimForm()">
+            <i class="bi bi-plus me-2"></i>
+            Submit First Claim
+          </button>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+
+  <!-- Success/Error Messages -->
+  <div class="alert alert-success" *ngIf="claimSuccess">
+    <i class="bi bi-check-circle me-2"></i>
+    Claim submitted successfully! You can track its progress below.
+  </div>
+
+  <div class="alert alert-danger" *ngIf="errorMessage">
+    <i class="bi bi-exclamation-triangle me-2"></i>
+    {{ errorMessage }}
+  </div>
+</div>

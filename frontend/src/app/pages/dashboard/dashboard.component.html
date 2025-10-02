@@ -1,0 +1,437 @@
+<div class="dashboard-container">
+  <!-- Header -->
+  <div class="dashboard-header">
+    <div class="container-fluid">
+      <div class="row">
+        <div class="col-12">
+          <div class="header-content">
+            <div class="welcome-section">
+              <div class="welcome-badge">
+                <i class="bi bi-sun me-2"></i>
+                Good {{ getTimeOfDay() }}, {{ currentUser?.name || "User" }}!
+              </div>
+              <h1 class="dashboard-title">Dashboard Overview</h1>
+              <p class="dashboard-subtitle">
+                Monitor your insurance portfolio and stay updated with real-time
+                insights
+              </p>
+            </div>
+            <div class="header-actions">
+              <button class="action-btn secondary">
+                <i class="bi bi-download me-2"></i>
+                Export Report
+              </button>
+              <button class="action-btn primary" routerLink="/policies">
+                <i class="bi bi-plus me-2"></i>
+                Browse Policies
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Stats -->
+  <div class="stats-section">
+    <div class="container-fluid">
+      <div class="row">
+        <div
+          class="col-12 col-sm-6 col-lg-3 mb-4"
+          *ngFor="let stat of getStatsForUser()"
+        >
+          <div class="stat-card" [ngClass]="'stat-' + stat.color">
+            <div class="stat-card-header">
+              <div class="stat-icon">
+                <i [ngClass]="stat.icon"></i>
+              </div>
+              <div class="stat-trend" [ngClass]="'trend-' + stat.trend">
+                <i
+                  class="bi"
+                  [ngClass]="
+                    stat.trend === 'up' ? 'bi-arrow-up' : 'bi-arrow-down'
+                  "
+                ></i>
+                <span
+                  class="trend-value"
+                  [ngClass]="'change-' + stat.changeType"
+                  >{{ stat.change }}</span
+                >
+              </div>
+            </div>
+            <div class="stat-card-body">
+              <div class="stat-value">
+                <ng-container
+                  *ngIf="stat.label === 'Total Amount'; else normalValue"
+                >
+                  {{ stat.value | currency : "INR" : "symbol" }}
+                </ng-container>
+                <ng-template #normalValue>
+                  {{ stat.value }}
+                </ng-template>
+              </div>
+              <div class="stat-label">{{ stat.label }}</div>
+              <div class="stat-description">{{ stat.description }}</div>
+            </div>
+            <div class="stat-card-footer">
+              <div class="stat-progress">
+                <div
+                  class="progress-bar"
+                  [style.width.%]="getProgressValue(stat)"
+                ></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts and Analytics Section -->
+  <div class="analytics-section">
+    <div class="container-fluid">
+      <div class="row">
+        <!-- Claims Overview Chart - Only for Agents and Admins -->
+        <div
+          class="col-12 col-lg-8 mb-4"
+          *ngIf="
+            currentUser &&
+            (currentUser.role === 'agent' || currentUser.role === 'admin')
+          "
+        >
+          <div class="chart-card">
+            <div class="chart-header">
+              <div class="chart-title-section">
+                <h5 class="chart-title">Claims Overview</h5>
+                <p class="chart-subtitle">Weekly claims activity</p>
+              </div>
+              <div class="chart-actions">
+                <div class="chart-period-selector">
+                  <button class="period-btn active">7D</button>
+                  <button class="period-btn">30D</button>
+                  <button class="period-btn">90D</button>
+                </div>
+              </div>
+            </div>
+            <div class="chart-body">
+              <div class="chart-placeholder">
+                <div class="chart-bars">
+                  <div class="chart-bar" style="height: 60%">
+                    <div class="bar-value">12</div>
+                    <div class="bar-label">Mon</div>
+                  </div>
+                  <div class="chart-bar" style="height: 80%">
+                    <div class="bar-value">18</div>
+                    <div class="bar-label">Tue</div>
+                  </div>
+                  <div class="chart-bar" style="height: 45%">
+                    <div class="bar-value">8</div>
+                    <div class="bar-label">Wed</div>
+                  </div>
+                  <div class="chart-bar" style="height: 90%">
+                    <div class="bar-value">22</div>
+                    <div class="bar-label">Thu</div>
+                  </div>
+                  <div class="chart-bar" style="height: 70%">
+                    <div class="bar-value">15</div>
+                    <div class="bar-label">Fri</div>
+                  </div>
+                  <div class="chart-bar" style="height: 35%">
+                    <div class="bar-value">6</div>
+                    <div class="bar-label">Sat</div>
+                  </div>
+                  <div class="chart-bar" style="height: 25%">
+                    <div class="bar-value">4</div>
+                    <div class="bar-label">Sun</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Policy Distribution - Only for Agents and Admins -->
+        <div
+          class="col-12 col-lg-4 mb-4"
+          *ngIf="
+            currentUser &&
+            (currentUser.role === 'agent' || currentUser.role === 'admin')
+          "
+        >
+          <div class="chart-card">
+            <div class="chart-header">
+              <div class="chart-title-section">
+                <h5 class="chart-title">Policy Distribution</h5>
+                <p class="chart-subtitle">Your portfolio breakdown</p>
+              </div>
+            </div>
+            <div class="chart-body">
+              <div class="pie-chart">
+                <div
+                  class="pie-slice"
+                  style="--percentage: 40; --color: var(--accent-color)"
+                >
+                  <div class="slice-info">
+                    <div class="slice-color"></div>
+                    <div class="slice-details">
+                      <div class="slice-label">Life Insurance</div>
+                      <div class="slice-value">40%</div>
+                    </div>
+                  </div>
+                </div>
+                <div
+                  class="pie-slice"
+                  style="--percentage: 25; --color: var(--success-500)"
+                >
+                  <div class="slice-info">
+                    <div class="slice-color"></div>
+                    <div class="slice-details">
+                      <div class="slice-label">Health Insurance</div>
+                      <div class="slice-value">25%</div>
+                    </div>
+                  </div>
+                </div>
+                <div
+                  class="pie-slice"
+                  style="--percentage: 20; --color: var(--warning-500)"
+                >
+                  <div class="slice-info">
+                    <div class="slice-color"></div>
+                    <div class="slice-details">
+                      <div class="slice-label">Auto Insurance</div>
+                      <div class="slice-value">20%</div>
+                    </div>
+                  </div>
+                </div>
+                <div
+                  class="pie-slice"
+                  style="--percentage: 15; --color: var(--info-500)"
+                >
+                  <div class="slice-info">
+                    <div class="slice-color"></div>
+                    <div class="slice-details">
+                      <div class="slice-label">Home Insurance</div>
+                      <div class="slice-value">15%</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Activities -->
+  <div class="activities-section">
+    <div class="container-fluid">
+      <div class="row">
+        <!-- Recent Policies -->
+        <div class="col-12 col-lg-6 mb-4">
+          <div class="activity-card">
+            <div class="activity-header">
+              <div class="activity-title-section">
+                <h5 class="activity-title">Recent Policies</h5>
+                <p class="activity-subtitle">Your latest insurance policies</p>
+              </div>
+              <a routerLink="/my-policies" class="view-all-btn">
+                <span>View All</span>
+                <i class="bi bi-arrow-right"></i>
+              </a>
+            </div>
+            <div class="activity-body">
+              <div
+                *ngIf="recentPolicies.length; else noPolicies"
+                class="activity-list"
+              >
+                <div
+                  *ngFor="let policy of recentPolicies"
+                  class="activity-item"
+                >
+                  <div class="activity-icon">
+                    <i class="bi bi-shield-check"></i>
+                  </div>
+                  <div class="activity-content">
+                    <h6 class="activity-item-title">
+                      {{ getPolicyProductInfo(policy).title }}
+                    </h6>
+                    <p class="activity-item-subtitle">
+                      {{ getPolicyProductInfo(policy).code }}
+                    </p>
+                    <div class="activity-meta">
+                      <span
+                        class="status-badge"
+                        [ngClass]="'status-' + policy.status.toLowerCase()"
+                      >
+                        {{ policy.status }}
+                      </span>
+                      <span class="activity-date">{{
+                        policy.createdAt | date : "short"
+                      }}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <ng-template #noPolicies>
+                <div class="empty-state">
+                  <div class="empty-icon">
+                    <i class="bi bi-shield"></i>
+                  </div>
+                  <h6 class="empty-title">No policies found</h6>
+                  <p class="empty-description">
+                    Start by browsing our available policies
+                  </p>
+                  <a routerLink="/policies" class="btn btn-primary btn-sm"
+                    >Browse Policies</a
+                  >
+                </div>
+              </ng-template>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Claims - Only for Agents and Admins -->
+        <div
+          class="col-12 col-lg-6 mb-4"
+          *ngIf="
+            currentUser &&
+            (currentUser.role === 'agent' || currentUser.role === 'admin')
+          "
+        >
+          <div class="activity-card">
+            <div class="activity-header">
+              <div class="activity-title-section">
+                <h5 class="activity-title">Recent Claims</h5>
+                <p class="activity-subtitle">Your latest claim submissions</p>
+              </div>
+              <a routerLink="/claims" class="view-all-btn">
+                <span>View All</span>
+                <i class="bi bi-arrow-right"></i>
+              </a>
+            </div>
+            <div class="activity-body">
+              <div
+                *ngIf="recentClaims.length; else noClaims"
+                class="activity-list"
+              >
+                <div *ngFor="let claim of recentClaims" class="activity-item">
+                  <div class="activity-icon">
+                    <i class="bi bi-clipboard-check"></i>
+                  </div>
+                  <div class="activity-content">
+                    <h6 class="activity-item-title">
+                      Claim #{{ claim._id.slice(-8) }}
+                    </h6>
+                    <p class="activity-item-subtitle">
+                      ₹{{ claim.amountClaimed | number }}
+                    </p>
+                    <div class="activity-meta">
+                      <span
+                        class="status-badge"
+                        [ngClass]="'status-' + claim.status.toLowerCase()"
+                      >
+                        {{ claim.status }}
+                      </span>
+                      <span class="activity-date">{{
+                        claim.createdAt | date : "short"
+                      }}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <ng-template #noClaims>
+                <div class="empty-state">
+                  <div class="empty-icon">
+                    <i class="bi bi-clipboard"></i>
+                  </div>
+                  <h6 class="empty-title">No claims found</h6>
+                  <p class="empty-description">
+                    Submit your first claim to get started
+                  </p>
+                  <a routerLink="/claims" class="btn btn-primary btn-sm"
+                    >Submit Claim</a
+                  >
+                </div>
+              </ng-template>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="actions-section">
+    <div class="container-fluid">
+      <div class="row">
+        <div class="col-12">
+          <div class="section-header">
+            <h5 class="section-title">Quick Actions</h5>
+            <p class="section-subtitle">Access your most used features</p>
+          </div>
+        </div>
+        <div
+          class="col-6 col-md-3 mb-3"
+          *ngFor="
+            let action of [
+              {
+                link: '/policies',
+                icon: 'bi-search',
+                label: 'Browse Policies',
+                color: 'primary',
+                description: 'Find new policies',
+                gradient:
+                  'linear-gradient(135deg, var(--primary-500), var(--primary-600))'
+              },
+              {
+                link: '/claims',
+                icon: 'bi-plus-circle',
+                label: 'Submit Claim',
+                color: 'warning',
+                description: 'File a new claim',
+                gradient:
+                  'linear-gradient(135deg, var(--warning-500), var(--warning-600))'
+              },
+              {
+                link: '/payments',
+                icon: 'bi-credit-card',
+                label: 'Make Payment',
+                color: 'success',
+                description: 'Pay your premiums',
+                gradient:
+                  'linear-gradient(135deg, var(--success-500), var(--success-600))'
+              },
+              {
+                link: '/my-policies',
+                icon: 'bi-list-ul',
+                label: 'My Policies',
+                color: 'info',
+                description: 'View all policies',
+                gradient:
+                  'linear-gradient(135deg, var(--info-500), var(--info-600))'
+              }
+            ]
+          "
+        >
+          <a
+            [routerLink]="action.link"
+            class="action-card"
+            [ngClass]="'action-' + action.color"
+          >
+            <div class="action-icon" [style.background]="action.gradient">
+              <i [ngClass]="action.icon"></i>
+            </div>
+            <div class="action-content">
+              <h6 class="action-title">{{ action.label }}</h6>
+              <p class="action-description">{{ action.description }}</p>
+            </div>
+            <div class="action-arrow">
+              <i class="bi bi-arrow-right"></i>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

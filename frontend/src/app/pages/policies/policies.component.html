@@ -1,0 +1,269 @@
+<!-- Header Section -->
+<div class="policies-header">
+  <div class="container">
+    <div class="header-content">
+      <h1 class="page-title">Insurance Policies</h1>
+      <p class="page-subtitle">
+        Find the perfect insurance coverage for your needs
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- Filters Section -->
+<div class="filters-section">
+  <div class="container">
+    <div class="filters-container">
+      <!-- Search Bar -->
+      <div class="search-container">
+        <div class="search-input-group">
+          <i class="bi bi-search search-icon"></i>
+          <input
+            type="text"
+            class="form-control search-input"
+            placeholder="Search policies..."
+            [(ngModel)]="searchTerm"
+            (input)="onSearch()"
+          />
+          @if (searchTerm) {
+          <button
+            type="button"
+            class="search-clear"
+            (click)="clearSearch()"
+            title="Clear search"
+          >
+            <i class="bi bi-x"></i>
+          </button>
+          }
+        </div>
+      </div>
+
+      <!-- Filters Row -->
+      <div class="filters-row">
+        <div class="filter-group">
+          <label class="filter-label">Category</label>
+          <select
+            class="form-select filter-select"
+            [(ngModel)]="selectedCategory"
+            (change)="applyFilters()"
+          >
+            <option value="">All Categories</option>
+            <option value="life">Life Insurance</option>
+            <option value="health">Health Insurance</option>
+            <option value="auto">Auto Insurance</option>
+            <option value="home">Home Insurance</option>
+            <option value="travel">Travel Insurance</option>
+            <option value="business">Business Insurance</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">Price Range</label>
+          <select
+            class="form-select filter-select"
+            [(ngModel)]="selectedPriceRange"
+            (change)="applyFilters()"
+          >
+            <option value="">All Prices</option>
+            <option value="0-1000">Under ₹1,000</option>
+            <option value="1000-2500">₹1,000 - ₹2,500</option>
+            <option value="2500-5000">₹2,500 - ₹5,000</option>
+            <option value="5000+">Above ₹5,000</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">Sort By</label>
+          <select
+            class="form-select filter-select"
+            [(ngModel)]="sortBy"
+            (change)="applyFilters()"
+          >
+            <option value="name">Name (A-Z)</option>
+            <option value="name-desc">Name (Z-A)</option>
+            <option value="premium">Price (Low to High)</option>
+            <option value="premium-desc">Price (High to Low)</option>
+            <option value="coverage">Coverage (High to Low)</option>
+          </select>
+        </div>
+
+        <div class="filter-actions">
+          <button
+            type="button"
+            class="btn btn-outline-secondary"
+            (click)="toggleView()"
+            [title]="isGridView ? 'Switch to List View' : 'Switch to Grid View'"
+          >
+            <i
+              class="bi"
+              [class.bi-list]="isGridView"
+              [class.bi-grid]="!isGridView"
+            ></i>
+          </button>
+          <button
+            type="button"
+            class="btn btn-outline-danger"
+            (click)="clearFilters()"
+            [disabled]="!searchTerm && !selectedCategory && !selectedPriceRange"
+          >
+            <i class="bi bi-arrow-clockwise me-1"></i>
+            Clear
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Results Section -->
+<div class="results-section">
+  <div class="container">
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="results-header">
+          <div class="results-info">
+            <h3 class="results-count">
+              {{ filteredPolicies.length }}
+              <span class="results-label">policies found</span>
+            </h3>
+            @if (searchTerm || selectedCategory || selectedPriceRange) {
+            <p class="results-subtitle">
+              Filtered by:
+              <span class="active-filters">
+                @if (searchTerm) {
+                <span class="filter-tag">{{ searchTerm }}</span>
+                } @if (selectedCategory) {
+                <span class="filter-tag">{{
+                  getCategoryName(selectedCategory)
+                }}</span>
+                } @if (selectedPriceRange) {
+                <span class="filter-tag">{{ selectedPriceRange }}</span>
+                }
+              </span>
+            </p>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      @if (filteredPolicies.length > 0) { @for (policy of filteredPolicies;
+      track policy._id; let i = $index) {
+      <div
+        class="col-12 mb-4"
+        [ngClass]="isGridView ? 'col-lg-4 col-md-6' : 'col-12'"
+      >
+        <div
+          class="policy-card"
+          [class.list-view]="!isGridView"
+          [style.animation-delay]="i * 0.1 + 's'"
+        >
+          <!-- Policy Card Header -->
+          <div class="policy-card-header">
+            <div class="policy-icon">
+              <i class="bi bi-shield-check"></i>
+            </div>
+            <div class="policy-badges">
+              <span class="policy-code">{{ policy.code }}</span>
+              <span class="policy-category">{{
+                getCategoryName(policy.category)
+              }}</span>
+            </div>
+          </div>
+
+          <!-- Policy Card Body -->
+          <div class="policy-card-body">
+            <div class="policy-title-section">
+              <h3 class="policy-title">{{ policy.title }}</h3>
+              <p class="policy-description">{{ policy.description }}</p>
+            </div>
+
+            <!-- Policy Features -->
+            <div class="policy-features">
+              <div class="feature-item">
+                <i class="bi bi-check-circle-fill text-success"></i>
+                <span>Comprehensive Coverage</span>
+              </div>
+              <div class="feature-item">
+                <i class="bi bi-check-circle-fill text-success"></i>
+                <span>24/7 Customer Support</span>
+              </div>
+              <div class="feature-item">
+                <i class="bi bi-check-circle-fill text-success"></i>
+                <span>Quick Claims Processing</span>
+              </div>
+            </div>
+
+            <!-- Policy Pricing -->
+            <div class="policy-pricing">
+              <div class="price-main">₹{{ policy.premium | number }}</div>
+              <div class="price-period">per month</div>
+            </div>
+
+            <!-- Policy Details -->
+            <div class="policy-details">
+              <div class="detail-row">
+                <div class="detail-item">
+                  <span class="detail-label">Coverage Amount</span>
+                  <span class="detail-value"
+                    >₹{{ policy.minSumInsured | number }}</span
+                  >
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Policy Term</span>
+                  <span class="detail-value"
+                    >{{ policy.termMonths }} months</span
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Policy Card Footer -->
+          <div class="policy-card-footer">
+            <div class="policy-actions">
+              <a
+                [routerLink]="['/policy', policy._id]"
+                class="btn btn-primary policy-btn"
+              >
+                <i class="bi bi-eye me-2"></i>
+                View Details
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+      } } @else if (isLoading) {
+      <div class="loading-container">
+        <div class="loading-cards">
+          @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+          <div class="loading-card">
+            <div class="loading-skeleton loading-header"></div>
+            <div class="loading-skeleton loading-body"></div>
+            <div class="loading-skeleton loading-footer"></div>
+          </div>
+          }
+        </div>
+      </div>
+      } @else {
+      <div class="col-12">
+        <div class="no-results">
+          <div class="no-results-icon">
+            <i class="bi bi-search"></i>
+          </div>
+          <h4 class="no-results-title">No policies found</h4>
+          <p class="no-results-description">
+            Try adjusting your search criteria or filters to find what you're
+            looking for.
+          </p>
+          <button class="btn btn-primary" (click)="clearFilters()">
+            <i class="bi bi-arrow-clockwise me-2"></i>
+            Clear Filters
+          </button>
+        </div>
+      </div>
+      }
+    </div>
+  </div>
+</div>

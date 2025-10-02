@@ -1,0 +1,260 @@
+<!-- Hero Section -->
+<section class="hero-section">
+  <div class="hero-container">
+    <div class="hero-content">
+      <div class="hero-text">
+        <div class="hero-badge">
+          <i class="bi bi-award"></i>
+          <span>Trusted by 50,000+ Customers</span>
+        </div>
+
+        <h1 class="hero-title">
+          Secure Your Future with
+          <span class="highlight">Smart Insurance</span>
+        </h1>
+
+        <p class="hero-description">
+          Get comprehensive insurance coverage tailored to your needs. Fast,
+          reliable, and affordable protection for what matters most.
+        </p>
+
+        <div class="hero-actions">
+          <a routerLink="/policies" class="btn btn-primary btn-lg">
+            <i class="bi bi-shield-check"></i>
+            Browse Policies
+          </a>
+          <a routerLink="/register" class="btn btn-outline-primary btn-lg">
+            <i class="bi bi-person-plus"></i>
+            Get Started
+          </a>
+        </div>
+
+        <div class="hero-stats">
+          <div class="stat">
+            <div class="stat-number">99.9%</div>
+            <div class="stat-label">Success Rate</div>
+          </div>
+          <div class="stat">
+            <div class="stat-number">24/7</div>
+            <div class="stat-label">Support</div>
+          </div>
+          <div class="stat">
+            <div class="stat-number">₹2.5Cr+</div>
+            <div class="stat-label">Claims Paid</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="insurance-showcase">
+          <div class="showcase-card life-insurance">
+            <div class="card-icon">
+              <i class="bi bi-shield-check"></i>
+            </div>
+            <div class="card-content">
+              <h4>Life Insurance</h4>
+              <div class="coverage">₹50 Lakhs</div>
+              <div class="premium">From ₹2,500/month</div>
+            </div>
+          </div>
+
+          <div class="showcase-card auto-insurance">
+            <div class="card-icon">
+              <i class="bi bi-car-front"></i>
+            </div>
+            <div class="card-content">
+              <h4>Auto Insurance</h4>
+              <div class="coverage">₹10 Lakhs</div>
+              <div class="premium">From ₹1,200/month</div>
+            </div>
+          </div>
+
+          <div class="showcase-card home-insurance">
+            <div class="card-icon">
+              <i class="bi bi-house"></i>
+            </div>
+            <div class="card-content">
+              <h4>Home Insurance</h4>
+              <div class="coverage">₹25 Lakhs</div>
+              <div class="premium">From ₹800/month</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Featured Policies Section -->
+<section class="policies-section">
+  <div class="container">
+    <div class="section-header">
+      <h2>Popular Insurance Plans</h2>
+      <p>Choose from our most trusted and comprehensive coverage options</p>
+    </div>
+
+    @if (featuredPolicies.length > 0) {
+    <div class="policies-grid">
+      @for (policy of featuredPolicies; track policy._id) {
+      <div class="policy-card">
+        <div class="policy-header">
+          <div class="policy-icon">
+            <i class="bi bi-shield-check"></i>
+          </div>
+          <div class="policy-badge">Popular</div>
+        </div>
+
+        <div class="policy-body">
+          <h3>{{ policy.title }}</h3>
+          <p>{{ policy.description }}</p>
+
+          <div class="policy-features">
+            <div class="feature">
+              <i class="bi bi-check-circle"></i>
+              <span>Comprehensive Coverage</span>
+            </div>
+            <div class="feature">
+              <i class="bi bi-check-circle"></i>
+              <span>24/7 Support</span>
+            </div>
+            <div class="feature">
+              <i class="bi bi-check-circle"></i>
+              <span>Quick Claims</span>
+            </div>
+          </div>
+
+          <div class="policy-pricing">
+            <div class="price">₹{{ policy.premium | number }}</div>
+            <div class="period">per month</div>
+          </div>
+        </div>
+
+        <div class="policy-footer">
+          <a [routerLink]="['/policy', policy._id]" class="btn btn-primary" >
+            View Details
+          </a>
+        </div>
+      </div>
+      }
+    </div>
+    } @else {
+    <div class="loading-state">
+      <div class="loading-cards">
+        @for (i of [1, 2, 3]; track i) {
+        <div class="loading-card">
+          <div class="loading-skeleton"></div>
+          <div class="loading-skeleton"></div>
+          <div class="loading-skeleton"></div>
+        </div>
+        }
+      </div>
+    </div>
+    }
+
+    <div class="section-footer">
+      <a routerLink="/policies" class="btn btn-outline-primary">
+        View All Policies
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section">
+  <div class="container">
+    <div class="section-header">
+      <h2>Why Choose InsureGuard?</h2>
+      <p>Experience the difference with our innovative insurance solutions</p>
+    </div>
+
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">
+          <i class="bi bi-shield-check"></i>
+        </div>
+        <h3>Trusted Coverage</h3>
+        <p>
+          Comprehensive protection with reliable claim processing and
+          transparent terms.
+        </p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">
+          <i class="bi bi-headset"></i>
+        </div>
+        <h3>24/7 Support</h3>
+        <p>
+          Round-the-clock assistance for all your insurance needs with expert
+          guidance.
+        </p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">
+          <i class="bi bi-lightning-charge"></i>
+        </div>
+        <h3>Quick Processing</h3>
+        <p>
+          Fast and efficient policy issuance and claim settlement in minutes.
+        </p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">
+          <i class="bi bi-graph-up"></i>
+        </div>
+        <h3>Smart Analytics</h3>
+        <p>
+          AI-powered insights and personalized recommendations for better
+          decisions.
+        </p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">
+          <i class="bi bi-phone"></i>
+        </div>
+        <h3>Mobile First</h3>
+        <p>
+          Manage policies, file claims, and get support right from your mobile
+          device.
+        </p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">
+          <i class="bi bi-award"></i>
+        </div>
+        <h3>Award Winning</h3>
+        <p>
+          Recognized by industry experts for innovation and customer service
+          excellence.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section">
+  <div class="container">
+    <div class="cta-content">
+      <h2>Ready to Secure Your Future?</h2>
+      <p>
+        Join thousands of satisfied customers who trust InsureGuard for their
+        insurance needs.
+      </p>
+      <div class="cta-actions">
+        <a routerLink="/register" class="btn btn-primary btn-lg">
+          <i class="bi bi-person-plus"></i>
+          Get Started Today
+        </a>
+        <a routerLink="/policies" class="btn btn-outline-primary btn-lg">
+          <i class="bi bi-shield-check"></i>
+          Browse Policies
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

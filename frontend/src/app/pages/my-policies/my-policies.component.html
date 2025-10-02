@@ -1,0 +1,213 @@
+<div class="my-policies-container">
+  <!-- Header Section -->
+  <div class="policies-header">
+    <div class="container-fluid">
+      <div class="header-content">
+        <div class="header-text">
+          <h1 class="page-title">My Policies</h1>
+          <p class="page-subtitle">
+            Manage and monitor your insurance policies
+          </p>
+        </div>
+        <div class="header-actions">
+          <button class="action-btn secondary" (click)="refreshPolicies()">
+            <i class="bi bi-arrow-clockwise me-2"></i>
+            Refresh
+          </button>
+          <a routerLink="/policies" class="action-btn primary">
+            <i class="bi bi-plus me-2"></i>
+            Browse Policies
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats Overview -->
+  <div class="stats-overview" *ngIf="policies.length > 0">
+    <div class="container-fluid">
+      <div class="row">
+        <div class="col-6 col-md-3 mb-3">
+          <div class="stat-card">
+            <div class="stat-icon">
+              <i class="bi bi-shield-check"></i>
+            </div>
+            <div class="stat-content">
+              <div class="stat-value">{{ policies.length }}</div>
+              <div class="stat-label">Total Policies</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3 mb-3">
+          <div class="stat-card">
+            <div class="stat-icon">
+              <i class="bi bi-check-circle"></i>
+            </div>
+            <div class="stat-content">
+              <div class="stat-value">{{ getActivePoliciesCount() }}</div>
+              <div class="stat-label">Active</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3 mb-3">
+          <div class="stat-card">
+            <div class="stat-icon">
+              <i class="bi bi-credit-card"></i>
+            </div>
+            <div class="stat-content">
+              <div class="stat-value">
+                ₹{{ getTotalPremiumPaid() | number }}
+              </div>
+              <div class="stat-label">Total Premium</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3 mb-3">
+          <div class="stat-card">
+            <div class="stat-icon">
+              <i class="bi bi-calendar-check"></i>
+            </div>
+            <div class="stat-content">
+              <div class="stat-value">{{ getExpiringSoonCount() }}</div>
+              <div class="stat-label">Expiring Soon</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Policies Grid -->
+  <div class="policies-content">
+    <div class="container-fluid">
+      <div class="row" *ngIf="policies.length > 0; else noPolicies">
+        <div
+          class="col-12 col-lg-6 col-xl-4 mb-4"
+          *ngFor="let policy of policies"
+        >
+          <div
+            class="policy-card"
+            [ngClass]="'policy-' + policy.status.toLowerCase()"
+          >
+            <div class="policy-card-header">
+              <div class="policy-badge">
+                <i class="bi bi-shield-check"></i>
+                <span>{{ getCategoryName(policy) }}</span>
+              </div>
+              <div
+                class="policy-status"
+                [ngClass]="'status-' + policy.status.toLowerCase()"
+              >
+                {{ policy.status }}
+              </div>
+            </div>
+
+            <div class="policy-card-body">
+              <h3 class="policy-title">
+                {{ getPolicyProductInfo(policy).title }}
+              </h3>
+              <p class="policy-code">{{ getPolicyProductInfo(policy).code }}</p>
+
+              <div class="policy-details">
+                <div class="detail-item">
+                  <div class="detail-label">Premium Paid</div>
+                  <div class="detail-value">
+                    ₹{{ policy.premiumPaid | number }}
+                  </div>
+                </div>
+                <div class="detail-item">
+                  <div class="detail-label">Start Date</div>
+                  <div class="detail-value">
+                    {{ policy.startDate | date : "MMM dd, yyyy" }}
+                  </div>
+                </div>
+                <div class="detail-item">
+                  <div class="detail-label">End Date</div>
+                  <div class="detail-value">
+                    {{ policy.endDate | date : "MMM dd, yyyy" }}
+                  </div>
+                </div>
+                <div class="detail-item">
+                  <div class="detail-label">Nominee</div>
+                  <div class="detail-value">{{ policy.nominee.name }}</div>
+                  <div class="detail-subvalue">
+                    {{ policy.nominee.relation }}
+                  </div>
+                </div>
+              </div>
+
+              <div class="policy-agent" *ngIf="policy.assignedAgent">
+                <div class="agent-info">
+                  <div class="agent-avatar">
+                    <i class="bi bi-person-circle"></i>
+                  </div>
+                  <div class="agent-details">
+                    <div class="agent-name">
+                      {{ policy.assignedAgent.name }}
+                    </div>
+                    <div class="agent-email">
+                      {{ policy.assignedAgent.email }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="policy-card-footer">
+              <div class="policy-actions">
+                <button
+                  class="action-btn primary"
+                  (click)="viewPolicyDetails(policy)"
+                >
+                  <i class="bi bi-eye"></i>
+                  <span>View Details</span>
+                </button>
+                <button
+                  class="action-btn warning"
+                  (click)="submitClaim(policy)"
+                  [disabled]="policy.status !== 'ACTIVE'"
+                >
+                  <i class="bi bi-plus-circle"></i>
+                  <span>Submit Claim</span>
+                </button>
+                <button
+                  class="action-btn success"
+                  (click)="makePayment(policy)"
+                  [disabled]="policy.status !== 'ACTIVE'"
+                >
+                  <i class="bi bi-credit-card"></i>
+                  <span>Make Payment</span>
+                </button>
+                <button
+                  class="action-btn danger"
+                  (click)="cancelPolicy(policy)"
+                  [disabled]="policy.status !== 'ACTIVE'"
+                >
+                  <i class="bi bi-x-circle"></i>
+                  <span>Cancel</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <ng-template #noPolicies>
+        <div class="empty-state">
+          <div class="empty-icon">
+            <i class="bi bi-file-earmark-text"></i>
+          </div>
+          <h3 class="empty-title">No Policies Found</h3>
+          <p class="empty-description">
+            You haven't purchased any policies yet. Start by browsing our
+            available policies.
+          </p>
+          <a routerLink="/policies" class="btn btn-primary btn-lg">
+            <i class="bi bi-search me-2"></i>
+            Browse Policies
+          </a>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+</div>

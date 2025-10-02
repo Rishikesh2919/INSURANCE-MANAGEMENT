@@ -1,0 +1,423 @@
+<div class="payments-container">
+  <!-- Header Section -->
+  <div class="payments-header">
+    <div class="container-fluid">
+      <div class="header-content">
+        <div class="header-text">
+          <h1 class="page-title">Payment Management</h1>
+          <p class="page-subtitle">Record and track your insurance payments</p>
+        </div>
+        <div class="header-actions">
+          <button class="action-btn secondary" (click)="refreshPayments()">
+            <i class="bi bi-arrow-clockwise me-2"></i>
+            Refresh
+          </button>
+          <button class="action-btn primary" (click)="togglePaymentForm()">
+            <i class="bi bi-plus me-2"></i>
+            New Payment
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats Overview -->
+  <div class="stats-overview" *ngIf="payments.length > 0">
+    <div class="container-fluid">
+      <div class="row">
+        <div class="col-6 col-md-3 mb-3">
+          <div class="stat-card">
+            <div class="stat-icon">
+              <i class="bi bi-credit-card"></i>
+            </div>
+            <div class="stat-content">
+              <div class="stat-value">{{ payments.length }}</div>
+              <div class="stat-label">Total Payments</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3 mb-3">
+          <div class="stat-card">
+            <div class="stat-icon">
+              <i class="bi bi-check-circle"></i>
+            </div>
+            <div class="stat-content">
+              <div class="stat-value">{{ getCompletedPaymentsCount() }}</div>
+              <div class="stat-label">Completed</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3 mb-3">
+          <div class="stat-card">
+            <div class="stat-icon">
+              <i class="bi bi-currency-rupee"></i>
+            </div>
+            <div class="stat-content">
+              <div class="stat-value">₹{{ getTotalAmount() | number }}</div>
+              <div class="stat-label">Total Amount</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3 mb-3">
+          <div class="stat-card">
+            <div class="stat-icon">
+              <i class="bi bi-calendar-check"></i>
+            </div>
+            <div class="stat-content">
+              <div class="stat-value">{{ getThisMonthCount() }}</div>
+              <div class="stat-label">This Month</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Record New Payment Form -->
+  <div class="payment-form-section" *ngIf="showPaymentForm">
+    <div class="container-fluid">
+      <div class="payment-form-card">
+        <div class="form-header">
+          <div class="form-title">
+            <h3>Record New Payment</h3>
+            <p>Fill out the form below to record your insurance payment</p>
+          </div>
+          <button class="close-btn" (click)="togglePaymentForm()">
+            <i class="bi bi-x"></i>
+          </button>
+        </div>
+
+        <form
+          [formGroup]="paymentForm"
+          (ngSubmit)="onSubmitPayment()"
+          class="payment-form"
+        >
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="policyId" class="form-label">
+                <i class="bi bi-shield-check me-2"></i>
+                Select Policy
+              </label>
+              <select
+                class="form-select"
+                id="policyId"
+                formControlName="policyId"
+                [class.error]="
+                  paymentForm.get('policyId')?.invalid &&
+                  paymentForm.get('policyId')?.touched
+                "
+              >
+                <option value="">Choose a policy...</option>
+                <option
+                  *ngFor="let policy of userPolicies"
+                  [value]="policy._id"
+                  [disabled]="policy.status !== 'ACTIVE'"
+                >
+                  {{ getPolicyProductInfo(policy).title }} -
+                  {{ getPolicyProductInfo(policy).code }}
+                  <span *ngIf="policy.status !== 'ACTIVE'">
+                    ({{ policy.status }})</span
+                  >
+                </option>
+              </select>
+              <div
+                class="form-error"
+                *ngIf="
+                  paymentForm.get('policyId')?.invalid &&
+                  paymentForm.get('policyId')?.touched
+                "
+              >
+                <i class="bi bi-exclamation-circle me-1"></i>
+                Please select a policy
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="amount" class="form-label">
+                <i class="bi bi-currency-rupee me-2"></i>
+                Payment Amount
+              </label>
+              <input
+                type="number"
+                class="form-control"
+                id="amount"
+                formControlName="amount"
+                min="0"
+                step="0.01"
+                placeholder="Enter payment amount"
+                [class.error]="
+                  paymentForm.get('amount')?.invalid &&
+                  paymentForm.get('amount')?.touched
+                "
+              />
+              <div
+                class="form-error"
+                *ngIf="
+                  paymentForm.get('amount')?.invalid &&
+                  paymentForm.get('amount')?.touched
+                "
+              >
+                <i class="bi bi-exclamation-circle me-1"></i>
+                Please enter a valid amount
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="method" class="form-label">
+                <i class="bi bi-credit-card me-2"></i>
+                Payment Method
+              </label>
+              <select
+                class="form-select"
+                id="method"
+                formControlName="method"
+                [class.error]="
+                  paymentForm.get('method')?.invalid &&
+                  paymentForm.get('method')?.touched
+                "
+              >
+                <option value="">Choose payment method...</option>
+                <option value="CARD">Credit/Debit Card</option>
+                <option value="NETBANKING">Net Banking</option>
+                <option value="UPI">UPI Payment</option>
+                <option value="WALLET">Digital Wallet</option>
+                <option value="OFFLINE">Offline Payment</option>
+                <option value="SIMULATED">Simulated Payment</option>
+              </select>
+              <div
+                class="form-error"
+                *ngIf="
+                  paymentForm.get('method')?.invalid &&
+                  paymentForm.get('method')?.touched
+                "
+              >
+                <i class="bi bi-exclamation-circle me-1"></i>
+                Please select a payment method
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="reference" class="form-label">
+                <i class="bi bi-hash me-2"></i>
+                Transaction Reference
+              </label>
+              <input
+                type="text"
+                class="form-control"
+                id="reference"
+                formControlName="reference"
+                placeholder="Enter transaction reference number"
+                [class.error]="
+                  paymentForm.get('reference')?.invalid &&
+                  paymentForm.get('reference')?.touched
+                "
+              />
+              <div
+                class="form-error"
+                *ngIf="
+                  paymentForm.get('reference')?.invalid &&
+                  paymentForm.get('reference')?.touched
+                "
+              >
+                <i class="bi bi-exclamation-circle me-1"></i>
+                Transaction reference is required
+              </div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              (click)="clearForm()"
+              [disabled]="isSubmitting"
+            >
+              <i class="bi bi-arrow-clockwise me-2"></i>
+              Clear Form
+            </button>
+            <button
+              type="submit"
+              class="btn btn-primary"
+              [disabled]="paymentForm.invalid || isSubmitting"
+            >
+              <span
+                *ngIf="isSubmitting"
+                class="spinner-border spinner-border-sm me-2"
+              ></span>
+              <i *ngIf="!isSubmitting" class="bi bi-check-circle me-2"></i>
+              {{ isSubmitting ? "Processing..." : "Record Payment" }}
+            </button>
+          </div>
+
+          <!-- Success Message -->
+          <div *ngIf="paymentSuccess" class="success-message">
+            <i class="bi bi-check-circle-fill"></i>
+            <p>
+              Payment recorded successfully! Your payment has been added to the
+              system.
+            </p>
+          </div>
+
+          <!-- Error Message -->
+          <div *ngIf="errorMessage" class="error-message">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <p>{{ errorMessage }}</p>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Payment History -->
+  <div class="payments-content">
+    <div class="container-fluid">
+      <div class="payments-header-section">
+        <h3 class="section-title">Payment History</h3>
+        <div class="payments-count">
+          <span class="count-badge">{{ payments.length }} Total</span>
+        </div>
+      </div>
+
+      <div *ngIf="payments.length > 0; else noPayments" class="payments-grid">
+        <div class="payment-card modern-card" *ngFor="let payment of payments">
+          <!-- Card Background Pattern -->
+          <div class="card-pattern"></div>
+
+          <!-- Card Header with Gradient -->
+          <div class="payment-card-header">
+            <div class="header-left">
+              <div class="payment-icon">
+                <i class="bi bi-credit-card-fill"></i>
+              </div>
+              <div class="payment-info">
+                <h4 class="policy-title">
+                  {{ getPaymentPolicyInfo(payment).title }}
+                </h4>
+                <p class="policy-code">
+                  {{ getPaymentPolicyInfo(payment).code }}
+                </p>
+              </div>
+            </div>
+            <div class="header-right">
+              <div class="payment-status">
+                <div
+                  class="status-indicator"
+                  [ngClass]="getStatusClass(payment.status)"
+                ></div>
+                <span class="status-text">{{
+                  getStatusText(payment.status)
+                }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card Body with Creative Layout -->
+          <div class="payment-card-body">
+            <div class="amount-section">
+              <div class="amount-label">Payment Amount</div>
+              <div class="amount-value">
+                <span class="currency">₹</span>
+                <span class="value">{{ payment.amount | number }}</span>
+              </div>
+            </div>
+
+            <div class="details-grid">
+              <div class="detail-card method-card">
+                <div class="detail-icon">
+                  <i class="bi bi-credit-card"></i>
+                </div>
+                <div class="detail-content">
+                  <div class="detail-label">Method</div>
+                  <div class="detail-value">
+                    <span
+                      class="method-badge"
+                      [ngClass]="getMethodBadgeClass(payment.method)"
+                    >
+                      {{ getMethodDisplayName(payment.method) }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="detail-card reference-card">
+                <div class="detail-icon">
+                  <i class="bi bi-hash"></i>
+                </div>
+                <div class="detail-content">
+                  <div class="detail-label">Reference</div>
+                  <div class="detail-value reference">
+                    {{ payment.reference }}
+                  </div>
+                </div>
+              </div>
+
+              <div class="detail-card date-card">
+                <div class="detail-icon">
+                  <i class="bi bi-calendar-event"></i>
+                </div>
+                <div class="detail-content">
+                  <div class="detail-label">Date</div>
+                  <div class="detail-value">
+                    {{ payment.createdAt | date : "MMM dd, yyyy" }}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card Footer with Modern Actions -->
+          <div class="payment-card-footer">
+            <button
+              class="action-btn primary-action"
+              (click)="viewPaymentDetails(payment)"
+            >
+              <div class="btn-content">
+                <i class="bi bi-eye"></i>
+                <span>View Details</span>
+              </div>
+              <div class="btn-ripple"></div>
+            </button>
+            <button
+              class="action-btn secondary-action"
+              (click)="downloadReceipt(payment)"
+            >
+              <div class="btn-content">
+                <i class="bi bi-download"></i>
+                <span>Download</span>
+              </div>
+              <div class="btn-ripple"></div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <ng-template #noPayments>
+        <div class="empty-state">
+          <div class="empty-icon">
+            <i class="bi bi-credit-card"></i>
+          </div>
+          <h3 class="empty-title">No Payments Found</h3>
+          <p class="empty-description">
+            You haven't made any payments yet. Record your first payment to get
+            started.
+          </p>
+          <button class="btn btn-primary btn-lg" (click)="togglePaymentForm()">
+            <i class="bi bi-plus me-2"></i>
+            Record First Payment
+          </button>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+
+  <!-- Success/Error Messages -->
+  <div class="alert alert-success" *ngIf="paymentSuccess">
+    <i class="bi bi-check-circle me-2"></i>
+    Payment recorded successfully! You can view it in your payment history.
+  </div>
+
+  <div class="alert alert-danger" *ngIf="errorMessage">
+    <i class="bi bi-exclamation-triangle me-2"></i>
+    {{ errorMessage }}
+  </div>
+</div>

@@ -1,0 +1,18 @@
+/* Container takes full height of viewport */
+.app-container {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Main content grows to fill remaining space */
+.main-content {
+  flex: 1;
+  padding: 1rem; /* optional padding for content */
+  background-color: #f8f9fa; /* light background for better contrast */
+}
+
+/* Optional: Smooth transitions for route changes */
+.main-content {
+  transition: all 0.3s ease-in-out;
+}
